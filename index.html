@@ -1271,7 +1271,8 @@
 
     function formatPct(num) {
       const val = Number.isFinite(num) ? num : 0;
-      return `${(Math.round(val * 10) / 10).toFixed(1)}%`;
+      const roundedTwo = Math.round(val * 100) / 100;
+      return `${roundedTwo.toFixed(2)}%`;
     }
 
     function getRecommendedRange(cat) {
@@ -1479,7 +1480,7 @@
               type="range"
               min="0"
               max="100"
-              step="0.5"
+              step="0.01"
               value="${pct}"
               style="background:${sliderBg}"
               class="budget-slider"
@@ -1541,7 +1542,7 @@
           const prevAmt = (state.salary * prevPct) / 100;
           const prevSnap = computeBudgetSnapshot();
 
-          const nextPct = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+          const nextPct = Math.max(0, Math.min(100, Math.round((parseFloat(e.target.value) || 0) * 100) / 100));
           state.pcts[catId] = nextPct;
 
           const rec = getRecommendedRange(cat);
@@ -1604,7 +1605,7 @@
 
           if (state.salary > 0) {
             const subtotal = getBreakdownTotal(catId);
-            const derivedPct = Math.max(0, Math.min(100, Math.round(((subtotal / state.salary) * 100) * 10) / 10));
+            const derivedPct = Math.max(0, Math.min(100, Math.round(((subtotal / state.salary) * 100) * 100) / 100));
             state.pcts[catId] = derivedPct;
           }
 
@@ -1950,7 +1951,7 @@
           return [
             catName(cat),
             getMacroLabel(cat.macro),
-            Number(pct.toFixed(1)),
+            Number(pct.toFixed(2)),
             Number(((state.salary * pct) / 100).toFixed(2)),
             `${rec.min}% - ${rec.max}%`
           ];
