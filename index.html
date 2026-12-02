@@ -397,22 +397,23 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
-          <h2 id="donutCatTitle" class="text-sm sm:text-base font-bold text-slate-800 mb-3">Desglose por Categoría</h2>
-          <div class="relative h-60 sm:h-72 w-full flex items-center justify-center">
-            <canvas id="categoryDonutChart"></canvas>
-          </div>
-          <div id="topCategoriesList" class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1">
-    <p id="footerNote">Nota: Estas sugerencias de presupuesto están basadas en el libro "Money Coach" de Investor House.</p>
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1.5">
+    <p id="footerAuthor" class="font-medium text-slate-500">Desarrollado por [Tu Nombre] · Herramienta educativa independiente inspirada en "Money Coach" de Investor House (sin afiliación oficial).</p>
+    <p id="footerNote">Nota: Estas sugerencias de presupuesto tienen fines educativos y no constituyen asesoría financiera regulada.</p>
     <p id="footerTip">Simulador gratuito y privado: ningún dato se guarda. Ajusta el salario o cualquier barra para explorar opciones.</p>
   </footer>
 
   <script>
+    /**
+     * =========================================================================
+     * 0. DATOS DE AUTORÍA (EDITA TU NOMBRE Y ENLACE AQUÍ)
+     * =========================================================================
+     */
+    const AUTHOR_INFO = Object.freeze({
+      name: 'Alejandra Bejarano',
+      url: '' // Opcional: ejemplo 'https://www.linkedin.com/in/alejandra-bejarano/'
+    });
+
     /**
      * =========================================================================
      * 1. CONFIGURACIÓN CENTRAL DE CATEGORÍAS Y METAS (FÁCIL DE MODIFICAR)
@@ -836,7 +837,8 @@
         pieMacroTitle: 'Gráfico 50% Necesidades · 30% Deseos · 20% Inversión',
         donutCatTitle: 'Desglose por Categoría',
         topCategoriesHeading: 'Categorías con mayor peso actual:',
-        footerNote: 'Nota: Estas sugerencias de presupuesto están basadas en el libro "Money Coach" de Investor House.',
+        footerAuthor: 'Desarrollado por {author} · Herramienta educativa independiente inspirada en "Money Coach" de Investor House (sin afiliación oficial).',
+        footerNote: 'Aviso: Este simulador es una herramienta educativa independiente; no constituye asesoría financiera regulada ni tiene afiliación oficial con Investor House.',
         footerTip: 'Simulador gratuito y privado: ningún dato se guarda. Ajusta el salario o cualquier barra para explorar opciones.',
         recommendedLabel: 'Recomendado',
         inRange: 'Dentro del rango',
@@ -1038,7 +1040,8 @@
         pieMacroTitle: '50% Needs · 30% Wishes · 20% Investment Chart',
         donutCatTitle: 'Breakdown by Category',
         topCategoriesHeading: 'Top categories by current share:',
-        footerNote: 'Note: These budget suggestions are based on the book "Money Coach" by Investor House.',
+        footerAuthor: 'Created by {author} · Independent educational tool inspired by "Money Coach" by Investor House (no official affiliation).',
+        footerNote: 'Disclaimer: This simulator is an independent educational tool; it does not constitute regulated financial advice and has no official affiliation with Investor House.',
         footerTip: 'Free and private simulator: no data is stored. Adjust salary or any slider to explore scenarios.',
         recommendedLabel: 'Recommended',
         inRange: 'In range',
@@ -2492,8 +2495,11 @@
       });
 
       y += 6;
-      ensureSpace(24);
-      doc.setFontSize(8);
+      ensureSpace(34);
+      doc.setFontSize(7.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(t('footerAuthor').replace('{author}', AUTHOR_INFO.name), margin, y, { maxWidth: contentWidth });
+      y += 12;
       doc.setTextColor(100, 116, 139);
       doc.text(t('footerNote'), margin, y, { maxWidth: contentWidth });
 
@@ -2590,6 +2596,15 @@
         const el = document.getElementById(elId);
         if (el) el.textContent = t(i18nKey);
       });
+
+      const footerAuthorEl = document.getElementById('footerAuthor');
+      if (footerAuthorEl) {
+        const safeName = AUTHOR_INFO.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const authorMarkup = AUTHOR_INFO.url
+          ? `<a href="${AUTHOR_INFO.url}" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-600 transition">${safeName}</a>`
+          : `<span>${safeName}</span>`;
+        footerAuthorEl.innerHTML = t('footerAuthor').replace('{author}', authorMarkup);
+      }
 
       const htmlMap = {
         salaryHelper: 'salaryHelper',
