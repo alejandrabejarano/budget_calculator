@@ -7,7 +7,7 @@
   <title>Simulador de Presupuesto y Distribución Salarial</title>
   <!-- Tailwind CSS para diseño limpio, adaptable y responsivo -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js para gráficos interactivos de pastel y dona -->
+  <!-- Chart.js para gráficos interactivos de pastel -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- SheetJS (XLSX) para exportar a Excel (.xlsx) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -99,6 +99,21 @@
       }
     }
 
+    input[type="range"].budget-slider:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    input[type="range"].budget-slider:disabled::-webkit-slider-thumb {
+      cursor: not-allowed;
+      border-color: #94a3b8;
+    }
+
+    input[type="range"].budget-slider:disabled::-moz-range-thumb {
+      cursor: not-allowed;
+      border-color: #94a3b8;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
@@ -164,7 +179,7 @@
 
           <button id="presetBase" type="button"
             class="min-h-[36px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
-            <span id="txtPresetReset">Restablecer Base</span>
+            <span id="txtPresetReset">Restablecer Perfil</span>
           </button>
         </div>
 
@@ -189,7 +204,7 @@
             </button>
             <button id="presetBaseMobile" type="button"
               class="w-full min-h-[42px] px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 text-left transition">
-              <span id="txtPresetResetMobile">Restablecer Base</span>
+              <span id="txtPresetResetMobile">Restablecer Perfil</span>
             </button>
           </div>
         </div>
@@ -208,7 +223,7 @@
               Salario Mensual del Cliente
             </label>
             <div class="relative flex items-center">
-              <span id="currencyPrefix" class="absolute left-3.5 sm:left-4 text-lg sm:text-xl font-bold text-slate-400 select-none">$</span>
+              <span id="currencyPrefix" class="absolute left-3.5 sm:left-4 text-lg sm:text-xl font-bold text-slate-400 select-none" aria-hidden="true">$</span>
               <input
                 id="salaryInput"
                 type="number"
@@ -216,27 +231,25 @@
                 step="100"
                 inputmode="decimal"
                 value="10000"
+                aria-describedby="salaryHelper"
                 class="w-full pl-8 sm:pl-9 pr-16 sm:pr-20 py-2.5 sm:py-3 text-xl sm:text-2xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 tabular-nums transition"
               />
-              <span id="lblPerMonth" class="absolute right-3.5 sm:right-4 text-xs font-semibold uppercase tracking-wider text-slate-400">/ mes</span>
+              <span id="lblPerMonth" class="absolute right-3.5 sm:right-4 text-xs font-semibold uppercase tracking-wider text-slate-500">/ mes</span>
             </div>
           </div>
 
           <div class="pt-3 border-t border-slate-100">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span id="lblClientProfile" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span id="lblClientProfile" class="text-xs font-bold uppercase tracking-wider text-slate-600">
                 Perfil del Cliente
               </span>
-              <span id="lblProfileCount" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
-                6 perfiles
+              <span id="lblProfileCount" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
+                5 perfiles
               </span>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2" role="group" aria-label="Client profiles">
-              <button type="button" data-profile="base" aria-pressed="true" class="profile-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-sm transition text-center leading-tight">
-                <span id="profBaseLabel">Base</span>
-              </button>
-              <button type="button" data-profile="single" aria-pressed="false" class="profile-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-medium transition text-center leading-tight">
+            <div id="profileButtonsGroup" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2" role="group" aria-label="Perfil del Cliente">
+              <button type="button" data-profile="single" aria-pressed="true" class="profile-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-sm transition text-center leading-tight">
                 <span id="profSingleLabel">Soltero</span>
               </button>
               <button type="button" data-profile="singleHome" aria-pressed="false" class="profile-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-medium transition text-center leading-tight">
@@ -252,12 +265,16 @@
                 <span id="profFamilyLabel">Pareja c/ Hijos</span>
               </button>
             </div>
+
+            <div id="profileProposalNotice" class="mt-3 rounded-xl bg-emerald-50/80 border border-emerald-200/90 px-3 py-2 text-xs text-emerald-950 leading-relaxed">
+              Los porcentajes iniciales de cada perfil son <strong>propuestas orientativas al 100%</strong> dentro de los rangos sugeridos; revísalos y personalízalos según tu realidad y prioridades.
+            </div>
           </div>
         </div>
 
-        <ol id="salaryHelper" class="text-xs text-slate-500 leading-relaxed space-y-1 list-decimal list-inside">
+        <ol id="salaryHelper" class="text-xs text-slate-600 leading-relaxed space-y-1 list-decimal list-inside">
           <li><strong>Pon tu sueldo:</strong> escribe cuánto ganas al mes.</li>
-          <li><strong>Elige tu perfil:</strong> toca Base, Soltero, Soltero c/ Vivienda, Pareja s/ Hijos, Pareja s/ Hijos c/ Vivienda o Pareja c/ Hijos.</li>
+          <li><strong>Elige tu perfil:</strong> toca Soltero, Soltero c/ Vivienda, Pareja s/ Hijos, Pareja s/ Hijos c/ Vivienda o Pareja c/ Hijos.</li>
           <li><strong>Mueve las barras:</strong> ajusta los porcentajes o abre un desglose.</li>
         </ol>
       </div>
@@ -265,80 +282,62 @@
       <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <span id="lblTotalAssigned" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Asignado</span>
-            <div id="totalPctDisplay" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">100.0%</div>
+            <span id="lblTotalAssigned" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Asignado</span>
+            <div id="totalPctDisplay" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">100.00%</div>
             <div id="totalAmountDisplay" class="text-sm font-semibold text-slate-600 mt-0.5 tabular-nums">$10,000.00</div>
           </div>
           <div class="mt-4">
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
               <div id="totalProgressBar" class="h-full bg-emerald-500 transition-all duration-200 rounded-full" style="width: 100%;"></div>
             </div>
-            <p id="totalHint" class="text-[11px] text-slate-400 mt-2">Todo el ingreso mensual está distribuido entre las categorías.</p>
+            <p id="totalHint" class="text-xs text-slate-500 mt-2">Porcentaje y monto mensual sumados entre todas las categorías.</p>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <span id="lblAvailableBalance" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Disponible / Brecha</span>
+            <span id="lblAvailableBalance" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Disponible / Brecha</span>
             <div id="remainingAmountDisplay" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1 tabular-nums">$0.00</div>
-            <div id="remainingPctDisplay" class="text-sm font-semibold text-slate-500 mt-0.5 tabular-nums">0.0% sin asignar</div>
+            <div id="remainingPctDisplay" class="text-sm font-semibold text-slate-600 mt-0.5 tabular-nums">0.00% sin asignar</div>
           </div>
           <div class="mt-4">
             <span id="remainingBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
               100% Equilibrado
             </span>
-            <p id="remainingHint" class="text-[11px] text-slate-400 mt-2">Positivo = sobrante por asignar · Negativo = exceso sobre el salario mensual.</p>
+            <p id="remainingHint" class="text-xs text-slate-500 mt-2">Positivo = sobrante por asignar · Negativo = exceso sobre el salario mensual.</p>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <span id="lblNeedsWishesInv" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Necesidades / Deseos / Inv.</span>
+            <span id="lblNeedsWishesInv" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Necesidades / Deseos / Inv.</span>
             <div class="mt-2 space-y-1.5 text-sm">
               <div class="flex items-center justify-between">
                 <span class="inline-flex items-center gap-1.5 font-medium text-blue-700">
-                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600" aria-hidden="true"></span>
                   <span id="kpiLblNeeds">Necesidades</span>
                 </span>
-                <span id="kpiNeedsVal" class="font-bold text-slate-800 tabular-nums">50.0%</span>
+                <span id="kpiNeedsVal" class="font-bold text-slate-800 tabular-nums">50.00%</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="inline-flex items-center gap-1.5 font-medium text-amber-700">
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500" aria-hidden="true"></span>
                   <span id="kpiLblWishes">Deseos</span>
                 </span>
-                <span id="kpiWishesVal" class="font-bold text-slate-800 tabular-nums">30.0%</span>
+                <span id="kpiWishesVal" class="font-bold text-slate-800 tabular-nums">30.00%</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                   <span id="kpiLblInvestment">Inversión</span>
                 </span>
-                <span id="kpiInvVal" class="font-bold text-slate-800 tabular-nums">20.0%</span>
+                <span id="kpiInvVal" class="font-bold text-slate-800 tabular-nums">20.00%</span>
               </div>
             </div>
           </div>
-          <p id="macroKPIHint" class="text-[11px] text-slate-400 mt-3">Cálculo en vivo de los 3 bloques macro.</p>
+          <p id="macroKPIHint" class="text-xs text-slate-500 mt-3">Cálculo en vivo de los 3 bloques macro.</p>
         </div>
       </div>
-    </section>
-
-    <!-- Barra apilada horizontal de composición del salario -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-3">
-        <div>
-          <h2 id="stackedTitle" class="text-base font-bold text-slate-800">Composición Visual del Salario</h2>
-          <p id="stackedSubtitle" class="text-xs text-slate-500">Cada bloque muestra el peso porcentual actual de su categoría</p>
-        </div>
-        <div id="stackedLegendMacro" class="flex flex-wrap items-center gap-3 text-xs font-medium">
-          <span class="inline-flex items-center gap-1.5 text-blue-700"><span class="w-3 h-3 rounded-sm bg-blue-600"></span><span id="legMacroNeeds">Necesidades</span></span>
-          <span class="inline-flex items-center gap-1.5 text-amber-700"><span class="w-3 h-3 rounded-sm bg-amber-500"></span><span id="legMacroWishes">Deseos</span></span>
-          <span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span><span id="legMacroInv">Inversión / Ahorro</span></span>
-        </div>
-      </div>
-
-      <div id="stackedBarContainer" class="w-full h-11 bg-slate-100 rounded-xl overflow-hidden flex items-stretch border border-slate-200"></div>
-
-      <div id="allocationAlert" class="hidden rounded-xl px-4 py-2.5 text-xs font-medium border"></div>
     </section>
 
     <!-- Cuerpo principal: Controles deslizantes (izquierda) + Gráficos y Regla 50/30/20 (derecha) -->
@@ -348,9 +347,9 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 id="slidersHeading" class="text-sm sm:text-base font-bold text-slate-800">Ajuste de Porcentajes por Categoría</h2>
-            <p id="slidersSubheading" class="text-xs text-slate-500">Rango libre de 0% a 100% por deslizador; la franja sombreada marca el rango recomendado del perfil.</p>
+            <p id="slidersSubheading" class="text-xs text-slate-600">Propuestas iniciales al 100% dentro de los rangos del perfil (sombreados); ajústalas a tu medida y recuerda que los máximos individuales no se suman todos a la vez.</p>
           </div>
-          <div class="grid grid-cols-2 sm:inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold w-full sm:w-auto gap-1 sm:gap-0" role="group" aria-label="Filter by macro group">
+          <div id="filterButtonsGroup" class="grid grid-cols-2 sm:inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold w-full sm:w-auto gap-1 sm:gap-0" role="group" aria-label="Filtrar por bloque macro">
             <button type="button" data-filter="all" id="fltAll" aria-pressed="true" class="filter-btn min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">Todas (11)</button>
             <button type="button" data-filter="needs" id="fltNeeds" aria-pressed="false" class="filter-btn min-h-[34px] px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Necesidades</button>
             <button type="button" data-filter="wishes" id="fltWishes" aria-pressed="false" class="filter-btn min-h-[34px] px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Deseos</button>
@@ -364,8 +363,8 @@
       <div class="lg:col-span-5 space-y-4 sm:space-y-5 min-w-0">
         <div id="tradeoffBanner" aria-live="polite" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span id="tradeoffTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Efecto del Ajuste en Necesidades / Deseos / Inv.</span>
-            <span id="tradeoffBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">En vivo</span>
+            <span id="tradeoffTitle" class="text-xs font-bold uppercase tracking-wider text-slate-600">Efecto del Ajuste en Necesidades / Deseos / Inv.</span>
+            <span id="tradeoffBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">En vivo</span>
           </div>
           <p id="tradeoffText" class="text-sm text-slate-700 leading-relaxed">
             Mueve cualquier barra o ingresa montos en los desgloses para observar de forma sencilla cómo cambia tu presupuesto.
@@ -376,7 +375,7 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <h2 id="rule503020Title" class="text-sm sm:text-base font-bold text-slate-800">Comparativa Regla 50 / 30 / 20</h2>
-            <span id="rule503020Subtitle" class="text-xs font-semibold text-slate-400 shrink-0">Meta vs. Actual</span>
+            <span id="rule503020Subtitle" class="text-xs font-semibold text-slate-500 shrink-0">Meta vs. Actual</span>
           </div>
 
           <div id="rule503020Bars" class="space-y-3.5"></div>
@@ -384,48 +383,54 @@
           <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-2 leading-relaxed">
             <p id="descNeeds"><strong class="text-blue-700">Necesidades:</strong> Gastos que debes hacer y no puedes eliminar. Mantener las deudas controladas libera flujo hacia tu bienestar e inversión.</p>
             <p id="descWishes"><strong class="text-amber-700">Deseos:</strong> Gastos prescindibles o innecesarios, pero que disfrutas.</p>
-            <p id="descInvestment"><strong class="text-emerald-700">Inversiones y ahorros:</strong> Suman a tu patrimonio y adquieres activos o construyes un fondo de emergencia, un plan de retiro, etc. ¡Cada peso aquí construye tu futuro!</p>
+            <p id="descInvestment"><strong class="text-emerald-700">Inversiones y ahorros:</strong> Suman a tu patrimonio al construir primero un fondo de emergencia líquido (3 a 6 meses de gastos) y luego activos o retiro. ¡Cada peso aquí construye tu futuro!</p>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
           <h2 id="pieMacroTitle" class="text-sm sm:text-base font-bold text-slate-800 mb-3">Gráfico 50% Necesidades · 30% Deseos · 20% Inversión</h2>
           <div class="relative h-56 sm:h-64 w-full flex items-center justify-center">
-            <canvas id="macroPieChart"></canvas>
+            <canvas id="macroPieChart" role="img" aria-label="Gráfico circular de distribución entre Necesidades, Deseos e Inversión"></canvas>
           </div>
           <div id="macroPieLabels" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
         </div>
+      </div>
+    </section>
+  </main>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 space-y-1.5">
-    <p id="footerAuthor" class="font-medium text-slate-500">Desarrollado por [Tu Nombre] · Herramienta educativa independiente inspirada en "Money Coach" de Investor House (sin afiliación oficial).</p>
-    <p id="footerNote">Nota: Estas sugerencias de presupuesto tienen fines educativos y no constituyen asesoría financiera regulada.</p>
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 space-y-1.5">
+    <p id="footerAuthor" class="font-medium text-slate-600">Desarrollado por Alejandra Bejarano · Herramienta educativa independiente inspirada en "Money Coach" de Investor House (sin afiliación oficial).</p>
+    <p id="footerNote">Aviso: Este simulador es una herramienta educativa independiente; no constituye asesoría financiera regulada ni tiene afiliación oficial con Investor House.</p>
     <p id="footerTip">Simulador gratuito y privado: ningún dato se guarda. Ajusta el salario o cualquier barra para explorar opciones.</p>
   </footer>
 
   <script>
-    /**
-     * =========================================================================
-     * 0. DATOS DE AUTORÍA (EDITA TU NOMBRE Y ENLACE AQUÍ)
-     * =========================================================================
-     */
     const AUTHOR_INFO = Object.freeze({
       name: 'Alejandra Bejarano',
-      url: '' // Opcional: ejemplo 'https://www.linkedin.com/in/alejandra-bejarano/'
+      url: ''
     });
 
-    /**
-     * =========================================================================
-     * 1. CONFIGURACIÓN CENTRAL DE CATEGORÍAS Y METAS (FÁCIL DE MODIFICAR)
-     * Para agregar, renombrar o ajustar rangos de categorías o metas macro,
-     * edita únicamente este bloque.
-     * =========================================================================
-     */
     const MACRO_TARGETS = Object.freeze({
       needs: 50,
       wishes: 30,
       investment: 20
     });
+
+    const HEADER_ACTIONS = Object.freeze([
+      { desktopId: 'btnExportPDF', mobileId: 'btnExportPDFMobile', handler: 'exportPdf' },
+      { desktopId: 'btnExportExcel', mobileId: 'btnExportExcelMobile', handler: 'exportExcel' },
+      { desktopId: 'preset503020', mobileId: 'preset503020Mobile', handler: 'preset503020' },
+      { desktopId: 'presetSaveMax', mobileId: 'presetSaveMaxMobile', handler: 'presetSaveMax' },
+      { desktopId: 'presetBase', mobileId: 'presetBaseMobile', handler: 'presetBase' }
+    ]);
+
+    function getProfileInitialPct(cat, profileKey) {
+      const r = cat && cat.ranges && cat.ranges[profileKey];
+      if (r && typeof r.def === 'number') {
+        return r.def;
+      }
+      return (cat && typeof cat.basePct === 'number') ? cat.basePct : 0;
+    }
 
     const CATEGORIES = Object.freeze([
       {
@@ -436,12 +441,11 @@
         badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
         basePct: 25,
         ranges: {
-          base:       { min: 20, max: 35, def: 25 },
           single:     { min: 20, max: 35, def: 25 },
-          singleHome: { min: 5,  max: 15, def: 10 },
-          couple:     { min: 20, max: 30, def: 25 },
-          coupleHome: { min: 5,  max: 15, def: 10 },
-          family:     { min: 20, max: 30, def: 25 }
+          singleHome: { min: 5,  max: 15, def: 14 },
+          couple:     { min: 20, max: 30, def: 22 },
+          coupleHome: { min: 5,  max: 15, def: 12 },
+          family:     { min: 20, max: 30, def: 23 }
         },
         noteKey: 'housingNote',
         hasBreakdown: true,
@@ -462,15 +466,14 @@
         id: 'food',
         name: { es: 'Alimentación', en: 'Food' },
         macro: 'needs',
-        color: '#3b82f6',
+        color: '#2563eb',
         badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
         basePct: 12,
         ranges: {
-          base:       { min: 10, max: 20, def: 12 },
           single:     { min: 10, max: 15, def: 12 },
-          singleHome: { min: 10, max: 20, def: 15 },
-          couple:     { min: 10, max: 20, def: 15 },
-          coupleHome: { min: 10, max: 15, def: 12 },
+          singleHome: { min: 10, max: 20, def: 14 },
+          couple:     { min: 10, max: 20, def: 13 },
+          coupleHome: { min: 10, max: 15, def: 13 },
           family:     { min: 10, max: 20, def: 15 }
         },
         noteKey: 'foodNote',
@@ -489,16 +492,15 @@
         id: 'transport',
         name: { es: 'Transporte', en: 'Transportation' },
         macro: 'needs',
-        color: '#0284c7',
-        badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
+        color: '#2563eb',
+        badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
         basePct: 8,
         ranges: {
-          base:       { min: 5,  max: 15, def: 8 },
-          single:     { min: 5,  max: 15, def: 10 },
-          singleHome: { min: 10, max: 20, def: 15 },
-          couple:     { min: 10, max: 15, def: 12 },
-          coupleHome: { min: 10, max: 20, def: 15 },
-          family:     { min: 10, max: 15, def: 12 }
+          single:     { min: 5,  max: 15, def: 8 },
+          singleHome: { min: 10, max: 20, def: 10 },
+          couple:     { min: 10, max: 15, def: 10 },
+          coupleHome: { min: 10, max: 20, def: 13 },
+          family:     { min: 10, max: 15, def: 10 }
         },
         noteKey: 'transportNote',
         hasBreakdown: true,
@@ -521,14 +523,13 @@
         id: 'services',
         name: { es: 'Servicios', en: 'Utilities' },
         macro: 'needs',
-        color: '#4f46e5',
-        badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        color: '#2563eb',
+        badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
         basePct: 5,
         ranges: {
-          base:       { min: 5, max: 10, def: 5 },
-          single:     { min: 5, max: 10, def: 7 },
-          singleHome: { min: 5, max: 15, def: 10 },
-          couple:     { min: 5, max: 10, def: 7 },
+          single:     { min: 5, max: 10, def: 5 },
+          singleHome: { min: 5, max: 15, def: 7 },
+          couple:     { min: 5, max: 10, def: 6 },
           coupleHome: { min: 5, max: 10, def: 7 },
           family:     { min: 5, max: 10, def: 7 }
         },
@@ -549,14 +550,41 @@
         toggleHideKey: 'servicesToggleHide'
       },
       {
+        id: 'health',
+        name: { es: 'Salud', en: 'Health' },
+        macro: 'needs',
+        color: '#2563eb',
+        badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
+        basePct: 7,
+        ranges: {
+          single:     { min: 5, max: 10, def: 7 },
+          singleHome: { min: 5, max: 10, def: 6 },
+          couple:     { min: 5, max: 10, def: 6 },
+          coupleHome: { min: 3, max: 8,  def: 5 },
+          family:     { min: 5, max: 10, def: 6 }
+        },
+        noteKey: 'healthNote',
+        hasBreakdown: true,
+        breakdownFields: [
+          { key: 'majorMedical', labelKey: 'healthMajorMedical' },
+          { key: 'doctorVisits', labelKey: 'healthDoctorVisits' },
+          { key: 'dental', labelKey: 'healthDental' },
+          { key: 'medications', labelKey: 'healthMedications' }
+        ],
+        subHeadingKey: 'healthSubHeading',
+        subtotalLabelKey: 'healthSubtotalLabel',
+        clearBtnKey: 'healthClearBtn',
+        toggleShowKey: 'healthToggleShow',
+        toggleHideKey: 'healthToggleHide'
+      },
+      {
         id: 'debts',
         name: { es: 'Deudas', en: 'Debts' },
         macro: 'needs',
-        color: '#6366f1',
-        badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        color: '#2563eb',
+        badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
         basePct: 0,
         ranges: {
-          base:       { min: 0, max: 10, def: 0 },
           single:     { min: 0, max: 10, def: 0 },
           singleHome: { min: 0, max: 10, def: 0 },
           couple:     { min: 0, max: 10, def: 0 },
@@ -569,16 +597,15 @@
         id: 'personal',
         name: { es: 'Gastos Personales', en: 'Personal Expenses' },
         macro: 'wishes',
-        color: '#f59e0b',
-        badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
+        color: '#d97706',
+        badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
         basePct: 8,
         ranges: {
-          base:       { min: 5, max: 15, def: 8 },
-          single:     { min: 5, max: 15, def: 10 },
-          singleHome: { min: 5, max: 15, def: 10 },
-          couple:     { min: 5, max: 15, def: 10 },
-          coupleHome: { min: 5, max: 15, def: 10 },
-          family:     { min: 5, max: 7,  def: 6 }
+          single:     { min: 5, max: 15, def: 8 },
+          singleHome: { min: 5, max: 15, def: 7 },
+          couple:     { min: 5, max: 15, def: 8 },
+          coupleHome: { min: 5, max: 15, def: 7 },
+          family:     { min: 5, max: 7,  def: 5 }
         },
         noteKey: 'personalNote',
         hasBreakdown: true,
@@ -596,16 +623,15 @@
         id: 'entertainment',
         name: { es: 'Entretenimiento', en: 'Entertainment' },
         macro: 'wishes',
-        color: '#eab308',
-        badgeBg: 'bg-yellow-50 text-yellow-800 border-yellow-200',
+        color: '#d97706',
+        badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
         basePct: 10,
         ranges: {
-          base:       { min: 5,  max: 15, def: 10 },
-          single:     { min: 10, max: 15, def: 12 },
-          singleHome: { min: 10, max: 15, def: 12 },
-          couple:     { min: 5,  max: 15, def: 10 },
-          coupleHome: { min: 5,  max: 15, def: 10 },
-          family:     { min: 5,  max: 7,  def: 6 }
+          single:     { min: 10, max: 15, def: 10 },
+          singleHome: { min: 10, max: 15, def: 10 },
+          couple:     { min: 5,  max: 15, def: 8 },
+          coupleHome: { min: 5,  max: 15, def: 8 },
+          family:     { min: 5,  max: 7,  def: 5 }
         },
         noteKey: 'entertainmentNote',
         hasBreakdown: true,
@@ -622,35 +648,6 @@
         toggleHideKey: 'entertainmentToggleHide'
       },
       {
-        id: 'health',
-        name: { es: 'Salud', en: 'Health' },
-        macro: 'wishes',
-        color: '#f97316',
-        badgeBg: 'bg-orange-50 text-orange-700 border-orange-200',
-        basePct: 7,
-        ranges: {
-          base:       { min: 5, max: 10, def: 7 },
-          single:     { min: 5, max: 10, def: 7 },
-          singleHome: { min: 5, max: 10, def: 7 },
-          couple:     { min: 5, max: 10, def: 7 },
-          coupleHome: { min: 3, max: 8,  def: 5 },
-          family:     { min: 5, max: 10, def: 7 }
-        },
-        noteKey: 'healthNote',
-        hasBreakdown: true,
-        breakdownFields: [
-          { key: 'majorMedical', labelKey: 'healthMajorMedical' },
-          { key: 'doctorVisits', labelKey: 'healthDoctorVisits' },
-          { key: 'dental', labelKey: 'healthDental' },
-          { key: 'medications', labelKey: 'healthMedications' }
-        ],
-        subHeadingKey: 'healthSubHeading',
-        subtotalLabelKey: 'healthSubtotalLabel',
-        clearBtnKey: 'healthClearBtn',
-        toggleShowKey: 'healthToggleShow',
-        toggleHideKey: 'healthToggleHide'
-      },
-      {
         id: 'clothing',
         name: { es: 'Ropa', en: 'Clothing' },
         macro: 'wishes',
@@ -658,12 +655,11 @@
         badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
         basePct: 5,
         ranges: {
-          base:       { min: 5, max: 10, def: 5 },
-          single:     { min: 5, max: 10, def: 7 },
-          singleHome: { min: 5, max: 10, def: 7 },
-          couple:     { min: 5, max: 10, def: 7 },
-          coupleHome: { min: 5, max: 10, def: 7 },
-          family:     { min: 5, max: 10, def: 7 }
+          single:     { min: 5, max: 10, def: 5 },
+          singleHome: { min: 5, max: 10, def: 5 },
+          couple:     { min: 5, max: 10, def: 5 },
+          coupleHome: { min: 5, max: 10, def: 5 },
+          family:     { min: 5, max: 10, def: 5 }
         },
         noteKey: 'clothingNote',
         hasBreakdown: true,
@@ -681,16 +677,15 @@
         id: 'education',
         name: { es: 'Educación / Donación / Hijos', en: 'Education / Donation / Children' },
         macro: 'wishes',
-        color: '#ea580c',
-        badgeBg: 'bg-orange-50 text-orange-800 border-orange-200',
+        color: '#d97706',
+        badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
         basePct: 0,
         ranges: {
-          base:       { min: 0,  max: 10, def: 0 },
           single:     { min: 0,  max: 10, def: 0 },
-          singleHome: { min: 0,  max: 10, def: 0 },
-          couple:     { min: 0,  max: 10, def: 0 },
-          coupleHome: { min: 0,  max: 10, def: 0 },
-          family:     { min: 10, max: 20, def: 15 }
+          singleHome: { min: 0,  max: 10, def: 3 },
+          couple:     { min: 0,  max: 10, def: 2 },
+          coupleHome: { min: 0,  max: 10, def: 2 },
+          family:     { min: 10, max: 20, def: 16 }
         },
         noteKey: 'educationNote',
         hasBreakdown: true,
@@ -698,7 +693,8 @@
           { key: 'tuition', labelKey: 'educationTuition' },
           { key: 'supplies', labelKey: 'educationSupplies' },
           { key: 'extraClasses', labelKey: 'educationExtraClasses' },
-          { key: 'parentSupport', labelKey: 'educationParentSupport' }
+          { key: 'parentSupport', labelKey: 'educationParentSupport' },
+          { key: 'pets', labelKey: 'educationPets' }
         ],
         subHeadingKey: 'educationSubHeading',
         subtotalLabelKey: 'educationSubtotalLabel',
@@ -714,11 +710,10 @@
         badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         basePct: 20,
         ranges: {
-          base:       { min: 15, max: 25, def: 20 },
           single:     { min: 15, max: 25, def: 20 },
-          singleHome: { min: 15, max: 30, def: 22 },
+          singleHome: { min: 15, max: 30, def: 24 },
           couple:     { min: 15, max: 25, def: 20 },
-          coupleHome: { min: 20, max: 30, def: 25 },
+          coupleHome: { min: 20, max: 30, def: 28 },
           family:     { min: 5,  max: 10, def: 8 }
         },
         noteKey: 'investmentNote',
@@ -737,16 +732,16 @@
 
     const PRESETS = Object.freeze({
       '503020': {
-        housing: 20,
+        housing: 22.5,
         food: 12.5,
         transport: 10,
         services: 5,
         debts: 0,
         personal: 7.5,
-        entertainment: 10,
+        entertainment: 7.5,
         health: 5,
         clothing: 5,
-        education: 10,
+        education: 5,
         investment: 20
       },
       saveMax: {
@@ -765,7 +760,6 @@
     });
 
     const PROFILE_LABEL_KEYS = Object.freeze({
-      base: 'profBaseLabel',
       single: 'profSingleLabel',
       singleHome: 'profSingleHomeLabel',
       couple: 'profCoupleLabel',
@@ -773,35 +767,37 @@
       family: 'profFamilyLabel'
     });
 
-    /**
-     * =========================================================================
-     * 2. DICCIONARIO DE TEXTOS (ES / EN)
-     * =========================================================================
-     */
     const I18N = {
       es: {
+        pageTitle: 'Simulador de Presupuesto y Distribución Salarial',
         headerTag: 'Asesoría Patrimonial Independiente · Regla 50 / 30 / 20',
         mainTitle: '¡Bienvenido a construir el primer paso de una vida financiera saludable!',
         welcomeSubtitle: 'Este es un simulador gratuito: no necesitas crear un perfil y ninguno de tus datos quedará guardado.',
         mobileActions: 'Acciones y Exportar',
+        ariaActionsNav: 'Acciones del simulador',
+        ariaLangGroup: 'Selector de idioma',
+        ariaProfilesGroup: 'Perfil del Cliente',
+        ariaFilterGroup: 'Filtrar por bloque macro',
+        ariaPieCanvas: 'Gráfico circular de distribución entre Necesidades, Deseos e Inversión',
+        ariaSliderSuffix: 'porcentaje asignado',
         exportPDF: 'Descargar PDF',
         exportExcel: 'Descargar Excel',
         preset503020: 'Aplicar 50 / 30 / 20 Ideal',
         presetSave: 'Priorizar Inversión (25%)',
-        presetReset: 'Restablecer Base',
+        presetReset: 'Restablecer Perfil',
         lblSalary: 'Salario Mensual del Cliente',
         lblPerMonth: '/ mes',
         lblClientProfile: 'Perfil del Cliente',
-        lblProfileCount: '6 perfiles',
-        profBaseLabel: 'Base',
+        lblProfileCount: '5 perfiles',
         profSingleLabel: 'Soltero',
         profSingleHomeLabel: 'Soltero c/ Vivienda',
         profCoupleLabel: 'Pareja s/ Hijos',
         profCoupleHomeLabel: 'Pareja s/ Hijos c/ Vivienda',
         profFamilyLabel: 'Pareja c/ Hijos',
-        salaryHelper: '<li><strong>Pon tu sueldo:</strong> escribe cuánto ganas al mes.</li><li><strong>Elige tu perfil:</strong> toca Base, Soltero, Soltero c/ Vivienda, Pareja s/ Hijos, Pareja s/ Hijos c/ Vivienda o Pareja c/ Hijos.</li><li><strong>Mueve las barras:</strong> ajusta los porcentajes o abre un desglose.</li>',
+        profileProposalNotice: 'Los porcentajes iniciales de cada perfil son <strong>propuestas orientativas al 100%</strong> dentro de los rangos sugeridos; revísalos y personalízalos según tu realidad y prioridades.',
+        salaryHelper: '<li><strong>Pon tu sueldo:</strong> escribe cuánto ganas al mes.</li><li><strong>Elige tu perfil:</strong> toca Soltero, Soltero c/ Vivienda, Pareja s/ Hijos, Pareja s/ Hijos c/ Vivienda o Pareja c/ Hijos.</li><li><strong>Mueve las barras:</strong> ajusta los porcentajes o abre un desglose.</li>',
         lblTotalAssigned: 'Total Asignado',
-        totalHint: 'Todo el ingreso mensual está distribuido entre las categorías.',
+        totalHint: 'Porcentaje y monto mensual sumados entre todas las categorías.',
         lblAvailableBalance: 'Disponible / Brecha',
         balancedBadge: '100% Equilibrado',
         underBadge: 'Por asignar',
@@ -813,16 +809,9 @@
         kpiLblNeeds: 'Necesidades',
         kpiLblWishes: 'Deseos',
         kpiLblInvestment: 'Inversión',
-        legMacroNeeds: 'Necesidades',
-        legMacroWishes: 'Deseos',
-        legMacroInv: 'Inversión / Ahorro',
         macroKPIHint: 'Cálculo en vivo de los 3 bloques macro.',
-        stackedTitle: 'Composición Visual del Salario',
-        stackedSubtitle: 'Cada bloque muestra el peso porcentual actual de su categoría',
-        stackedBalancedMsg: 'Distribución al 100.0%: el presupuesto mensual coincide exactamente con el salario ingresado.',
-        stackedUnderMsg: 'Asignación actual de {totalPct}: quedan {remPct} ({remAmt}) sin asignar del salario.',
         slidersHeading: 'Ajuste de Porcentajes por Categoría',
-        slidersSubheading: 'Rango libre de 0% a 100% por deslizador; la franja sombreada marca el rango recomendado del perfil (no todos los máximos se suman al mismo tiempo).',
+        slidersSubheading: 'Propuestas iniciales al 100% dentro de los rangos del perfil (sombreados); ajústalas a tu medida y recuerda que los máximos individuales no se suman todos a la vez.',
         fltAll: 'Todas (11)',
         fltNeeds: 'Necesidades',
         fltWishes: 'Deseos',
@@ -833,10 +822,8 @@
         rule503020Subtitle: 'Meta vs. Actual',
         descNeeds: '<strong class="text-blue-700">Necesidades:</strong> Gastos que debes hacer y no puedes eliminar. Mantener las deudas controladas libera flujo hacia tu bienestar e inversión.',
         descWishes: '<strong class="text-amber-700">Deseos:</strong> Gastos prescindibles o innecesarios, pero que disfrutas.',
-        descInvestment: '<strong class="text-emerald-700">Inversiones y ahorros:</strong> Suman a tu patrimonio y adquieres activos o construyes un fondo de emergencia, un plan de retiro, etc. ¡Cada peso aquí construye tu futuro!',
+        descInvestment: '<strong class="text-emerald-700">Inversiones y ahorros:</strong> Suman a tu patrimonio al construir primero un fondo de emergencia líquido (3 a 6 meses de gastos) y luego activos o retiro. ¡Cada peso aquí construye tu futuro!',
         pieMacroTitle: 'Gráfico 50% Necesidades · 30% Deseos · 20% Inversión',
-        donutCatTitle: 'Desglose por Categoría',
-        topCategoriesHeading: 'Categorías con mayor peso actual:',
         footerAuthor: 'Desarrollado por {author} · Herramienta educativa independiente inspirada en "Money Coach" de Investor House (sin afiliación oficial).',
         footerNote: 'Aviso: Este simulador es una herramienta educativa independiente; no constituye asesoría financiera regulada ni tiene afiliación oficial con Investor House.',
         footerTip: 'Simulador gratuito y privado: ningún dato se guarda. Ajusta el salario o cualquier barra para explorar opciones.',
@@ -844,19 +831,20 @@
         inRange: 'Dentro del rango',
         belowRange: 'Por debajo del rango',
         aboveRange: 'Por encima del rango',
+        breakdownSliderLockedMsg: 'Barra bloqueada: no se puede actualizar manualmente porque hay un valor ingresado en el desglose.',
         targetLabel: 'Meta',
         diffLabel: 'Dif.',
         housingNote: 'Si pagas predial anual, divídelo entre 12 para registrar su cuota mensual equivalente.',
         foodNote: 'Incluye despensa diaria y comida fuera; sé honesto con tus hábitos reales.',
         transportNote: 'Si tienes tenencia o impuesto vehicular anual, anota aquí su cuota mensual promedio (total ÷ 12).',
         servicesNote: 'Revisa suscripciones recurrentes que casi no usas para liberar flujo cada mes.',
-        debtsNote: 'Barra libre de 0% a 100%. Mantener las deudas bajas o en 0% libera más dinero para tu tranquilidad e inversión.',
+        debtsNote: 'Barra libre de 0% a 100%. Si tienes deudas de alto interés (como tarjetas de crédito), priorizar su liquidación libera flujo y mejora tu salud financiera.',
         personalNote: 'Pequeños cuidados personales y clases que apoyan tu bienestar.',
         entertainmentNote: 'Disfrutar sin culpa también importa, siempre que no comprometa tu mes.',
         healthNote: 'Cuidar tu salud preventiva evita gastos mayores y sorpresas en el futuro.',
         clothingNote: 'Si compras ropa por temporada o una vez al año, calcula su equivalente mensual.',
         educationNote: 'En hogares con hijos, parte de este rubro puede funcionar como necesidad básica; revísalo según tu etapa de vida.',
-        investmentNote: 'Para metas o planes anuales, divide el monto anual entre 12 para ver el aporte mensual.',
+        investmentNote: 'Prioriza construir primero un fondo de emergencia líquido (3 a 6 meses de gastos) antes o junto a tus metas anuales (monto anual ÷ 12) y retiro.',
         housingSubHeading: 'Desglose mensual de Vivienda (cuota mensual equivalente; suma automática al rubro)',
         housingRent: 'Renta',
         housingMortgage: 'Pago de crédito hipotecario',
@@ -934,13 +922,14 @@
         educationSupplies: 'Útiles escolares',
         educationExtraClasses: 'Clases extra',
         educationParentSupport: 'Cuota de pensión para padre/madre',
+        educationPets: 'Mascota',
         educationSubtotalLabel: 'Suma desglose:',
         educationClearBtn: 'Limpiar desglose',
         educationToggleShow: 'Mostrar desglose',
         educationToggleHide: 'Ocultar desglose',
         investmentSubHeading: 'Desglose mensual de Inversión / Ahorro (cuota mensual equivalente; suma automática al rubro)',
         investmentRetirement: 'Inversión para el retiro',
-        investmentYearGoal: 'Ahorro para meta del año (monto anual ÷ 12)',
+        investmentYearGoal: 'Meta del año (monto anual ÷ 12)',
         investmentSubtotalLabel: 'Suma desglose:',
         investmentClearBtn: 'Limpiar desglose',
         investmentToggleShow: 'Mostrar desglose',
@@ -948,10 +937,6 @@
         noTradeoffYet: 'Mueve cualquier barra o ingresa montos en los desgloses para observar de forma sencilla cómo cambia tu presupuesto.',
         movedMsg: 'Se ajustó <strong>{cat}</strong> de <strong>{oldPct}</strong> a <strong>{newPct}</strong> ({oldAmt} → {newAmt}).',
         macroDeltaPrefix: 'Impacto en bloques macro:',
-        totalNowMsg: 'Total asignado actual: <strong>{totalPct}</strong> ({totalAmt}) · {statusText}.',
-        statusBalanced: 'en equilibrio exacto de 100%',
-        statusUnder: '{pct} ({amt}) por asignar — ¡buen momento para decidir dónde sumarlo!',
-        statusOver: 'supera tu ingreso en {pct} ({amt}) — revisa qué ajuste te ayuda a respirar mejor',
         coachNeedsCongrats: '<strong>¡Felicidades!</strong> Tus necesidades están en <strong>{pct}</strong> (debajo del 50%), lo que te da mayor respiro mensual.',
         coachNeedsFocus: '<strong>Foco de atención:</strong> Tus necesidades están en <strong>{pct}</strong> (arriba del 50%). Revisa si puedes ajustar algún gasto fijo o desglose.',
         coachInvCongrats: '<strong>¡Felicidades!</strong> Tu inversión está en <strong>{pct}</strong> (arriba del 20%). Estás impulsando tu patrimonio con fuerza.',
@@ -959,52 +944,58 @@
         coachTotalOver: '<strong>Alerta de exceso:</strong> Tu presupuesto general está en <strong>{totalPct}</strong> y supera tu ingreso en <strong>{overPct}</strong> ({overAmt}). Revisa dónde ajustar para volver a tu límite.',
         pdfSuggestionsTitle: 'Comentarios de Diagnóstico y Sugerencias para Mejorar tus Finanzas',
         pdfSugTotalOver: '• Alerta de exceso ({totalPct}): Tu presupuesto general supera tu ingreso en {overPct} ({overAmt}). Recorta deseos o gastos variables para no depender de deuda.',
-        pdfSugTotalUnder: '• Saldo sin asignar ({remPct} / {remAmt}): Aprovecha este excedente destinándolo a tu fondo de emergencia, inversión o pago anticipado de deudas.',
+        pdfSugTotalUnder: '• Saldo sin asignar ({remPct} / {remAmt}): Aprovecha este excedente destinándolo a tu fondo de emergencia líquido (3-6 meses), inversión o pago anticipado de deudas.',
         pdfSugWishesHigh: '• Foco en Deseos ({pct}): Superan el 30% sugerido. Considera reducir gastos recreativos o suscripciones para dar más espacio a tu ahorro.',
         pdfSugNeedsHigh: '• Foco en Necesidades ({pct}): Superan el 50% de referencia. Revisa gastos fijos o desgloses para ganar margen mensual.',
         pdfSugNeedsLow: '• ¡Felicidades en Necesidades ({pct}): Están por debajo del 50%, lo que te da mayor respiro y margen de maniobra mensual.',
-        pdfSugInvLow: '• Foco en Inversión ({pct}): Está por debajo del 10%. Intenta subirla poco a poco (meta ideal 15% - 20%) para proteger tu futuro y construir patrimonio.',
+        pdfSugInvLow: '• Foco en Inversión ({pct}): Está por debajo del 10%. Intenta subirla poco a poco (meta ideal 15% - 20%) empezando por un fondo de emergencia líquido.',
         pdfSugInvHigh: '• ¡Felicidades en Inversión ({pct}): Supera el 20% de referencia, fortaleciendo tu crecimiento patrimonial.',
-        pdfSugDebtsHigh: '• Atención en Deudas ({pct}): Procura acelerar su liquidación para liberar flujo mensual hacia inversión.',
-        pdfSugHabitTip: '• Recomendación práctica: Automatiza tu ahorro el día que recibes tu sueldo, revisa suscripciones poco usadas cada trimestre y divide gastos anuales (predial, seguros, metas) en cuotas mensuales.',
+        pdfSugDebtsHigh: '• Atención en Deudas ({pct}): Si tienen alto interés, prioriza acelerar su liquidación para liberar flujo mensual hacia inversión.',
+        pdfSugHabitTip: '• Recomendación práctica: Los valores iniciales son propuestas; personalízalos a tu vida real, construye primero tu fondo de emergencia (3-6 meses) y automatiza tu ahorro.',
         pdfSugBalancedOk: '• ¡Felicidades! Tu distribución actual mantiene un equilibrio saludable entre necesidades, deseos e inversión.',
         pdfReportTitle: 'Reporte Visual de Presupuesto Personal',
         pdfReportSubtitle: 'Guía clara para revisar tu plan mensual o imprimir en casa',
         pdfProfileLabel: 'Perfil',
         pdfMacroSectionTitle: 'Regla 50 / 30 / 20 y Composición Visual',
-        pdfCategoriesSectionTitle: 'Detalle Visual por Categoría (Porcentaje, Monto y Rango Sugerido)',
+        pdfCategoriesSectionTitle: 'Detalle Visual por Categoría (Monto, Porcentaje y Rango Sugerido)',
         pdfColCategory: 'Categoría',
         pdfColGroup: 'Bloque',
-        pdfColPct: '% Actual',
-        pdfColAmount: 'Monto Mensual',
+        pdfColAmount: 'Monto',
+        pdfColPct: 'Porcentaje',
         pdfColRange: 'Rango Sugerido',
-        pdfColVisual: 'Barra Visual vs. Rango',
         pdfDateLabel: 'Fecha',
         pdfPageLabel: 'Página'
       },
       en: {
+        pageTitle: 'Budget & Salary Distribution Simulator',
         headerTag: 'Independent Wealth Advisory · 50 / 30 / 20 Rule',
         mainTitle: 'Welcome to taking the first step toward a healthy financial life!',
         welcomeSubtitle: 'This is a free simulator: no profile creation is needed and none of your data will be saved.',
         mobileActions: 'Actions & Export',
+        ariaActionsNav: 'Simulator actions',
+        ariaLangGroup: 'Language selector',
+        ariaProfilesGroup: 'Client profile',
+        ariaFilterGroup: 'Filter by macro group',
+        ariaPieCanvas: 'Pie chart showing distribution across Needs, Wishes, and Investment',
+        ariaSliderSuffix: 'allocated percentage',
         exportPDF: 'Download PDF',
         exportExcel: 'Download Excel',
         preset503020: 'Apply Ideal 50 / 30 / 20',
         presetSave: 'Prioritize Investment (25%)',
-        presetReset: 'Reset Base',
+        presetReset: 'Reset Profile',
         lblSalary: 'Client Monthly Salary',
         lblPerMonth: '/ mo',
         lblClientProfile: 'Client Profile',
-        lblProfileCount: '6 profiles',
-        profBaseLabel: 'Base',
+        lblProfileCount: '5 profiles',
         profSingleLabel: 'Single',
         profSingleHomeLabel: 'Single w/ Home',
         profCoupleLabel: 'Couple w/o Children',
         profCoupleHomeLabel: 'Couple w/o Children w/ Home',
         profFamilyLabel: 'Couple w/ Children',
-        salaryHelper: '<li><strong>Set your income:</strong> type what you make per month.</li><li><strong>Pick a profile:</strong> tap Base, Single, Single w/ Home, Couple w/o Children, Couple w/o Children w/ Home, or Couple w/ Children.</li><li><strong>Slide the bars:</strong> adjust percentages or open a breakdown.</li>',
+        profileProposalNotice: 'Initial percentages for each profile are <strong>starting proposals totaling 100%</strong> within the suggested ranges; review and customize them to fit your real life and priorities.',
+        salaryHelper: '<li><strong>Set your income:</strong> type what you make per month.</li><li><strong>Pick a profile:</strong> tap Single, Single w/ Home, Couple w/o Children, Couple w/o Children w/ Home, or Couple w/ Children.</li><li><strong>Slide the bars:</strong> adjust percentages or open a breakdown.</li>',
         lblTotalAssigned: 'Total Allocated',
-        totalHint: 'All monthly income is distributed across categories.',
+        totalHint: 'Combined percentage and monthly amount across all categories.',
         lblAvailableBalance: 'Available / Gap',
         balancedBadge: '100% Balanced',
         underBadge: 'Unallocated',
@@ -1016,16 +1007,9 @@
         kpiLblNeeds: 'Needs',
         kpiLblWishes: 'Wishes',
         kpiLblInvestment: 'Investment',
-        legMacroNeeds: 'Needs',
-        legMacroWishes: 'Wishes',
-        legMacroInv: 'Investment / Savings',
         macroKPIHint: 'Live calculation across the 3 macro groups.',
-        stackedTitle: 'Visual Salary Composition',
-        stackedSubtitle: 'Each block shows the current percentage share of its category',
-        stackedBalancedMsg: '100.0% allocated: monthly budget matches the entered salary exactly.',
-        stackedUnderMsg: 'Current allocation is {totalPct}: {remPct} ({remAmt}) of salary remains unallocated.',
         slidersHeading: 'Category Percentage Adjustment',
-        slidersSubheading: 'Free 0% to 100% slider range; shaded band shows the profile recommended range (category maximums are not meant to be stacked all at once).',
+        slidersSubheading: 'Initial 100% proposals within profile ranges (shaded); customize them to fit you and remember category maximums are not meant to be stacked all at once.',
         fltAll: 'All (11)',
         fltNeeds: 'Needs',
         fltWishes: 'Wishes',
@@ -1036,10 +1020,8 @@
         rule503020Subtitle: 'Target vs. Actual',
         descNeeds: '<strong class="text-blue-700">Needs:</strong> Expenses you must make and cannot eliminate. Keeping debt manageable frees cash flow for your well-being and investment.',
         descWishes: '<strong class="text-amber-700">Wishes:</strong> Discretionary or non-essential expenses that you enjoy.',
-        descInvestment: '<strong class="text-emerald-700">Investments and savings:</strong> Add to your net worth as you acquire assets or build an emergency fund, retirement plan, etc. Every dollar here builds your future!',
+        descInvestment: '<strong class="text-emerald-700">Investments and savings:</strong> Build net worth by first funding a liquid emergency fund (3 to 6 months of expenses) and then assets or retirement. Every dollar here builds your future!',
         pieMacroTitle: '50% Needs · 30% Wishes · 20% Investment Chart',
-        donutCatTitle: 'Breakdown by Category',
-        topCategoriesHeading: 'Top categories by current share:',
         footerAuthor: 'Created by {author} · Independent educational tool inspired by "Money Coach" by Investor House (no official affiliation).',
         footerNote: 'Disclaimer: This simulator is an independent educational tool; it does not constitute regulated financial advice and has no official affiliation with Investor House.',
         footerTip: 'Free and private simulator: no data is stored. Adjust salary or any slider to explore scenarios.',
@@ -1047,19 +1029,20 @@
         inRange: 'In range',
         belowRange: 'Below range',
         aboveRange: 'Above range',
+        breakdownSliderLockedMsg: 'Slider locked: cannot be updated manually because a breakdown value has been entered.',
         targetLabel: 'Target',
         diffLabel: 'Diff.',
         housingNote: 'If you pay annual property tax, divide by 12 to enter its monthly equivalent.',
         foodNote: 'Includes groceries and everyday food; be honest about your real monthly habits.',
         transportNote: 'If you pay an annual vehicle tax, enter its monthly equivalent (annual total ÷ 12).',
         servicesNote: 'Review recurring subscriptions you rarely use to free up monthly cash flow.',
-        debtsNote: 'Free 0% to 100% slider. Keeping debt low or at 0% frees up cash flow for peace of mind and investing.',
+        debtsNote: 'Free 0% to 100% slider. If you carry high-interest debt (such as credit cards), prioritizing payoff frees cash flow and improves financial health.',
         personalNote: 'Personal care items and classes that support your well-being.',
         entertainmentNote: 'Enjoying life matters too, as long as it keeps your month comfortable.',
         healthNote: 'Preventive health care helps avoid larger expenses and surprises later on.',
         clothingNote: 'If you buy clothes seasonally or once a year, enter the monthly average.',
         educationNote: 'In households with children, part of this category can act like a basic need; review it for your life stage.',
-        investmentNote: 'For yearly goals or plans, divide the annual target by 12 to see the monthly contribution.',
+        investmentNote: 'Prioritize building a liquid emergency fund (3 to 6 months of expenses) first or alongside annual goals (annual amount ÷ 12) and retirement.',
         housingSubHeading: 'Monthly Housing breakdown (equivalent monthly share; auto-adds to category)',
         housingRent: 'Rent',
         housingMortgage: 'Mortgage payment',
@@ -1137,6 +1120,7 @@
         educationSupplies: 'School supplies',
         educationExtraClasses: 'Extracurricular classes',
         educationParentSupport: 'Parent support / allowance',
+        educationPets: 'Pets',
         educationSubtotalLabel: 'Breakdown sum:',
         educationClearBtn: 'Clear breakdown',
         educationToggleShow: 'Show breakdown',
@@ -1151,10 +1135,6 @@
         noTradeoffYet: 'Move any slider or enter amounts in the breakdowns to see in a simple way how your budget changes.',
         movedMsg: 'Adjusted <strong>{cat}</strong> from <strong>{oldPct}</strong> to <strong>{newPct}</strong> ({oldAmt} → {newAmt}).',
         macroDeltaPrefix: 'Macro group impact:',
-        totalNowMsg: 'Current total allocated: <strong>{totalPct}</strong> ({totalAmt}) · {statusText}.',
-        statusBalanced: 'at an exact 100% balance',
-        statusUnder: '{pct} ({amt}) remaining to allocate — a great moment to choose where it helps most',
-        statusOver: '{pct} ({amt}) above your income — check which adjustment gives you breathing room',
         coachNeedsCongrats: '<strong>Congratulations!</strong> Your needs are at <strong>{pct}</strong> (below 50%), giving you extra monthly breathing room.',
         coachNeedsFocus: '<strong>Focus area:</strong> Your needs are at <strong>{pct}</strong> (above 50%). Check if any fixed expense or breakdown can be trimmed.',
         coachInvCongrats: '<strong>Congratulations!</strong> Your investment is at <strong>{pct}</strong> (above 20%). You are building wealth strongly.',
@@ -1162,36 +1142,30 @@
         coachTotalOver: '<strong>Over-budget alert:</strong> Your overall budget is at <strong>{totalPct}</strong> and exceeds your income by <strong>{overPct}</strong> ({overAmt}). Review where to adjust to stay within your limit.',
         pdfSuggestionsTitle: 'Diagnosis Comments & Suggestions to Improve Your Finances',
         pdfSugTotalOver: '• Over-budget alert ({totalPct}): Your overall budget exceeds your income by {overPct} ({overAmt}). Trim discretionary spending so you do not rely on debt.',
-        pdfSugTotalUnder: '• Unallocated surplus ({remPct} / {remAmt}): Put this extra room to work in an emergency fund, investments, or debt payoff.',
+        pdfSugTotalUnder: '• Unallocated surplus ({remPct} / {remAmt}): Put this extra room to work in a liquid emergency fund (3-6 months), investments, or debt payoff.',
         pdfSugWishesHigh: '• Focus on Wishes ({pct}): Above the suggested 30%. Consider trimming leisure or subscriptions to free up savings.',
         pdfSugNeedsHigh: '• Focus on Needs ({pct}): Above the 50% benchmark. Review fixed costs or breakdowns for breathing room.',
         pdfSugNeedsLow: '• Congratulations on Needs ({pct}): Below 50%, giving you strong monthly flexibility.',
-        pdfSugInvLow: '• Focus on Investment ({pct}): Below 10%. Aim to raise it gradually (ideal target 15% - 20%) to protect your future and build wealth.',
+        pdfSugInvLow: '• Focus on Investment ({pct}): Below 10%. Aim to raise it gradually (ideal target 15% - 20%) starting with a liquid emergency fund.',
         pdfSugInvHigh: '• Congratulations on Investment ({pct}): Above the 20% benchmark, boosting your net worth growth.',
-        pdfSugDebtsHigh: '• Debt watch ({pct}): Prioritize paying down high-interest debt to free monthly cash flow for investing.',
-        pdfSugHabitTip: '• Practical tip: Automate savings on payday, review unused subscriptions every quarter, and break annual expenses (property tax, insurance, yearly goals) into monthly shares.',
+        pdfSugDebtsHigh: '• Debt watch ({pct}): If high-interest, prioritize paying down debt to free monthly cash flow for investing.',
+        pdfSugHabitTip: '• Practical tip: Starting numbers are proposals—customize them to your real situation, build a 3-6 month emergency fund first, and automate savings.',
         pdfSugBalancedOk: '• Congratulations! Your current allocation keeps a healthy balance across needs, wishes, and investment.',
         pdfReportTitle: 'Visual Personal Budget Report',
         pdfReportSubtitle: 'Clear guide to review your monthly plan or print at home',
         pdfProfileLabel: 'Profile',
         pdfMacroSectionTitle: '50 / 30 / 20 Rule & Visual Composition',
-        pdfCategoriesSectionTitle: 'Visual Category Breakdown (Share, Monthly Amount & Suggested Range)',
+        pdfCategoriesSectionTitle: 'Visual Category Breakdown (Amount, Percentage & Suggested Range)',
         pdfColCategory: 'Category',
         pdfColGroup: 'Group',
-        pdfColPct: 'Current %',
-        pdfColAmount: 'Monthly Amount',
+        pdfColAmount: 'Amount',
+        pdfColPct: 'Percentage',
         pdfColRange: 'Suggested Range',
-        pdfColVisual: 'Visual Bar vs. Range',
         pdfDateLabel: 'Date',
         pdfPageLabel: 'Page'
       }
     };
 
-    /**
-     * =========================================================================
-     * 3. ESTADO DE LA APLICACIÓN Y MODELO DE CÁLCULO
-     * =========================================================================
-     */
     function buildInitialBreakdowns() {
       const result = {};
       CATEGORIES.forEach(cat => {
@@ -1207,7 +1181,7 @@
     const state = {
       lang: 'es',
       salary: 10000,
-      profile: 'base',
+      profile: 'single',
       filter: 'all',
       pcts: {},
       openBreakdowns: {},
@@ -1215,18 +1189,17 @@
     };
 
     CATEGORIES.forEach(c => {
-      state.pcts[c.id] = c.ranges.base.def;
+      state.pcts[c.id] = getProfileInitialPct(c, 'single');
       state.openBreakdowns[c.id] = false;
     });
 
     let macroPieChart = null;
-    let categoryDonutChart = null;
     let isUpdatingCharts = false;
 
     const pieSlicePercentPlugin = {
       id: 'pieSlicePercentPlugin',
       afterDatasetsDraw(chart) {
-        if (chart.config.type !== 'pie' && chart.config.type !== 'doughnut') return;
+        if (chart.config.type !== 'pie') return;
         const { ctx, data } = chart;
         const dataset = data.datasets[0];
         const meta = chart.getDatasetMeta(0);
@@ -1240,7 +1213,7 @@
           if (pct < 5) return;
           const pos = arc.tooltipPosition();
           ctx.fillStyle = '#ffffff';
-          ctx.font = chart.config.type === 'doughnut' ? 'bold 10.5px Inter, sans-serif' : 'bold 12px Inter, sans-serif';
+          ctx.font = 'bold 12px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.shadowColor = 'rgba(15, 23, 42, 0.55)';
@@ -1281,13 +1254,17 @@
     function getRecommendedRange(cat) {
       const r = cat && cat.ranges && cat.ranges[state.profile];
       if (r && typeof r.min === 'number' && typeof r.max === 'number') {
-        return r;
+        return {
+          min: r.min,
+          max: r.max,
+          def: typeof r.def === 'number' ? r.def : r.min
+        };
       }
       return { min: 0, max: 100, def: Number(state.pcts[cat.id]) || 0 };
     }
 
     function getActiveProfileLabel() {
-      return t(PROFILE_LABEL_KEYS[state.profile] || 'profBaseLabel');
+      return t(PROFILE_LABEL_KEYS[state.profile] || 'profSingleLabel');
     }
 
     function getBreakdownTotal(catId) {
@@ -1296,10 +1273,13 @@
       return Object.values(b).reduce((sum, v) => sum + (Number(v) || 0), 0);
     }
 
-    /**
-     * Calcula una instantánea coherente de totales, bloques macro y brechas
-     * para evitar duplicar fórmulas en la UI y en los exportadores.
-     */
+    // Indica si el usuario ingresó al menos un valor positivo en el desglose de la categoría.
+    function hasEnteredBreakdownValue(catId) {
+      const b = state.breakdowns[catId];
+      if (!b) return false;
+      return Object.values(b).some(v => (Number(v) || 0) > 0);
+    }
+
     function computeBudgetSnapshot() {
       const macro = { needs: 0, wishes: 0, investment: 0 };
       let totalPct = 0;
@@ -1347,19 +1327,14 @@
       return `linear-gradient(to right, ${color} 0%, ${color} ${safePct}%, #cbd5e1 ${safePct}%, #cbd5e1 100%)`;
     }
 
-    /**
-     * =========================================================================
-     * 4. RENDERIZADO DE CATEGORÍAS Y DESGLOSES
-     * =========================================================================
-     */
     function getRangeBadgeHtml(pct, rec) {
       if (pct < rec.min) {
-        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">${t('belowRange')}</span>`;
+        return `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">${t('belowRange')}</span>`;
       }
       if (pct > rec.max) {
-        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">${t('aboveRange')}</span>`;
+        return `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">${t('aboveRange')}</span>`;
       }
-      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${t('inRange')}</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${t('inRange')}</span>`;
     }
 
     function renderBreakdownSection(cat) {
@@ -1370,15 +1345,19 @@
       const subPct = state.salary > 0 ? (subtotal / state.salary) * 100 : 0;
       const toggleText = isOpen ? t(cat.toggleHideKey) : t(cat.toggleShowKey);
       const subtotalText = `${t(cat.subtotalLabelKey)} ${formatCurrency(subtotal)} (${formatPct(subPct)})`;
+      const panelId = `bdPanel-${cat.id}`;
 
       const inputsHtml = cat.breakdownFields.map(field => {
-        const val = Number(state.breakdowns[cat.id]?.[field.key]) || 0;
+        const catBreakdowns = state.breakdowns[cat.id];
+        const val = catBreakdowns ? (Number(catBreakdowns[field.key]) || 0) : 0;
+        const inputId = `bd-${cat.id}-${field.key}`;
         return `
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium text-slate-600">${t(field.labelKey)}</label>
+            <label for="${inputId}" class="text-xs font-medium text-slate-600">${t(field.labelKey)}</label>
             <div class="relative flex items-center">
-              <span class="absolute left-3 text-xs font-bold text-slate-400">$</span>
+              <span class="absolute left-3 text-xs font-bold text-slate-400" aria-hidden="true">$</span>
               <input
+                id="${inputId}"
                 type="number"
                 min="0"
                 step="50"
@@ -1400,6 +1379,8 @@
             <button
               type="button"
               data-bd-toggle="${cat.id}"
+              aria-expanded="${String(isOpen)}"
+              aria-controls="${panelId}"
               class="bd-toggle-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[32px] px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 transition"
             >
               <span>${toggleText}</span>
@@ -1412,29 +1393,27 @@
             >${subtotal > 0 ? subtotalText : ''}</span>
           </div>
 
-          ${isOpen ? `
-            <div class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-700">${t(cat.subHeadingKey)}</span>
-                <button
-                  type="button"
-                  data-bd-clear="${cat.id}"
-                  class="bd-clear-btn text-xs font-semibold text-rose-600 hover:text-rose-700 underline"
-                >
-                  ${t(cat.clearBtnKey)}
-                </button>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                ${inputsHtml}
-              </div>
-
-              <div id="bdFooter-${cat.id}" class="pt-2.5 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800 tabular-nums">
-                <span>${t(cat.subtotalLabelKey)}</span>
-                <span data-bd-footer-val>${formatCurrency(subtotal)} (${formatPct(subPct)})</span>
-              </div>
+          <div id="${panelId}" class="${isOpen ? 'mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3' : 'hidden'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">${t(cat.subHeadingKey)}</span>
+              <button
+                type="button"
+                data-bd-clear="${cat.id}"
+                class="bd-clear-btn text-xs font-semibold text-rose-600 hover:text-rose-700 underline"
+              >
+                ${t(cat.clearBtnKey)}
+              </button>
             </div>
-          ` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${inputsHtml}
+            </div>
+
+            <div id="bdFooter-${cat.id}" class="pt-2.5 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800 tabular-nums">
+              <span>${t(cat.subtotalLabelKey)}</span>
+              <span data-bd-footer-val>${formatCurrency(subtotal)} (${formatPct(subPct)})</span>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -1454,14 +1433,16 @@
         const minAmt = (state.salary * rec.min) / 100;
         const maxAmt = (state.salary * rec.max) / 100;
         const sliderBg = getSliderBackground(pct, rec.min, rec.max, cat.color);
+        const name = catName(cat);
+        const isSliderLocked = cat.hasBreakdown && hasEnteredBreakdownValue(cat.id);
 
         return `
           <article class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 transition hover:border-slate-300" data-cat-id="${cat.id}">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="w-3 h-3 rounded-full shrink-0" style="background:${cat.color}"></span>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">${catName(cat)}</h3>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${cat.badgeBg}">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${cat.color}" aria-hidden="true"></span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">${name}</h3>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold border ${cat.badgeBg}">
                   ${getMacroLabel(cat.macro)}
                 </span>
                 <span id="catRangeBadge-${cat.id}">${getRangeBadgeHtml(pct, rec)}</span>
@@ -1485,30 +1466,31 @@
               max="100"
               step="0.01"
               value="${pct}"
+              ${isSliderLocked ? 'disabled aria-disabled="true"' : ''}
+              aria-label="${name} · ${t('ariaSliderSuffix')}"
               style="background:${sliderBg}"
               class="budget-slider"
             />
 
-            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
+            <p id="sliderLockMsg-${cat.id}" role="status" class="${isSliderLocked ? 'mt-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/90 rounded-lg px-2.5 py-1.5' : 'hidden'}">
+              ${isSliderLocked ? t('breakdownSliderLockedMsg') : ''}
+            </p>
+
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
               <span id="catRec-${cat.id}">
                 ${t('recommendedLabel')}: <strong>${rec.min}% – ${rec.max}%</strong> (${formatCurrency(minAmt)} – ${formatCurrency(maxAmt)})
               </span>
               <span>0% — 100%</span>
             </div>
 
-            ${cat.noteKey ? `<p class="mt-1.5 text-[11px] text-slate-400 leading-relaxed">${t(cat.noteKey)}</p>` : ''}
+            ${cat.noteKey ? `<p class="mt-1.5 text-xs text-slate-500 leading-relaxed">${t(cat.noteKey)}</p>` : ''}
 
             ${renderBreakdownSection(cat)}
           </article>
         `;
       }).join('');
-
-      bindCategoryListeners();
     }
 
-    /**
-     * Actualiza subtotales del desglose sin re-renderizar tarjetas ni perder el foco al escribir.
-     */
     function updateBreakdownTotals(catId) {
       const cat = CATEGORIES.find(c => c.id === catId);
       if (!cat || !cat.hasBreakdown) return;
@@ -1532,12 +1514,41 @@
       if (footerVal) {
         footerVal.textContent = formattedSummary;
       }
+
+      // Sincroniza el estado de bloqueo de la barra de deslizamiento según existan valores en el desglose.
+      const isLocked = hasEnteredBreakdownValue(catId);
+      const sliderEl = document.getElementById(`slider-${catId}`);
+      if (sliderEl) {
+        sliderEl.disabled = isLocked;
+        sliderEl.setAttribute('aria-disabled', String(isLocked));
+      }
+
+      const lockMsgEl = document.getElementById(`sliderLockMsg-${catId}`);
+      if (lockMsgEl) {
+        if (isLocked) {
+          lockMsgEl.className = 'mt-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/90 rounded-lg px-2.5 py-1.5';
+          lockMsgEl.textContent = t('breakdownSliderLockedMsg');
+        } else {
+          lockMsgEl.className = 'hidden';
+          lockMsgEl.textContent = '';
+        }
+      }
     }
 
-    function bindCategoryListeners() {
-      document.querySelectorAll('input[type="range"].budget-slider').forEach(slider => {
-        slider.addEventListener('input', (e) => {
-          const catId = e.target.getAttribute('data-slider-cat');
+    function initCategoryDelegation() {
+      const container = document.getElementById('categoriesContainer');
+      if (!container) return;
+
+      container.addEventListener('input', (e) => {
+        const target = e.target;
+
+        if (target.matches('input[type="range"].budget-slider')) {
+          const catId = target.getAttribute('data-slider-cat');
+          if (hasEnteredBreakdownValue(catId)) {
+            target.disabled = true;
+            updateBreakdownTotals(catId);
+            return;
+          }
           const cat = CATEGORIES.find(c => c.id === catId);
           if (!cat) return;
 
@@ -1545,11 +1556,11 @@
           const prevAmt = (state.salary * prevPct) / 100;
           const prevSnap = computeBudgetSnapshot();
 
-          const nextPct = Math.max(0, Math.min(100, Math.round((parseFloat(e.target.value) || 0) * 100) / 100));
+          const nextPct = Math.max(0, Math.min(100, Math.round((parseFloat(target.value) || 0) * 100) / 100));
           state.pcts[catId] = nextPct;
 
           const rec = getRecommendedRange(cat);
-          e.target.style.background = getSliderBackground(nextPct, rec.min, rec.max, cat.color);
+          target.style.background = getSliderBackground(nextPct, rec.min, rec.max, cat.color);
 
           const nextAmt = (state.salary * nextPct) / 100;
           const nextSnap = computeBudgetSnapshot();
@@ -1572,38 +1583,15 @@
           }
 
           refreshAllUI();
-        });
-      });
+          return;
+        }
 
-      document.querySelectorAll('.bd-toggle-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const catId = btn.getAttribute('data-bd-toggle');
-          state.openBreakdowns[catId] = !state.openBreakdowns[catId];
-          renderCategories();
-        });
-      });
-
-      document.querySelectorAll('.bd-clear-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const catId = btn.getAttribute('data-bd-clear');
-          if (state.breakdowns[catId]) {
-            Object.keys(state.breakdowns[catId]).forEach(k => {
-              state.breakdowns[catId][k] = 0;
-            });
-          }
-          renderCategories();
-          updateBreakdownTotals(catId);
-          refreshAllUI();
-        });
-      });
-
-      document.querySelectorAll('.bd-field-input').forEach(input => {
-        input.addEventListener('input', (e) => {
-          const catId = e.target.getAttribute('data-bd-cat');
-          const fieldKey = e.target.getAttribute('data-bd-field');
+        if (target.matches('.bd-field-input')) {
+          const catId = target.getAttribute('data-bd-cat');
+          const fieldKey = target.getAttribute('data-bd-field');
           if (!state.breakdowns[catId]) return;
 
-          const parsed = parseFloat(e.target.value);
+          const parsed = parseFloat(target.value);
           state.breakdowns[catId][fieldKey] = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
 
           if (state.salary > 0) {
@@ -1614,15 +1602,70 @@
 
           updateBreakdownTotals(catId);
           refreshAllUI();
-        });
+        }
+      });
+
+      container.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('.bd-toggle-btn');
+        if (toggleBtn) {
+          const catId = toggleBtn.getAttribute('data-bd-toggle');
+          const cat = CATEGORIES.find(c => c.id === catId);
+          if (!cat) return;
+
+          const nextOpen = !state.openBreakdowns[catId];
+          state.openBreakdowns[catId] = nextOpen;
+
+          const panel = document.getElementById(`bdPanel-${catId}`);
+          if (panel) {
+            panel.className = nextOpen
+              ? 'mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3'
+              : 'hidden';
+          }
+          toggleBtn.setAttribute('aria-expanded', String(nextOpen));
+          const spans = toggleBtn.querySelectorAll('span');
+          if (spans[0]) spans[0].textContent = nextOpen ? t(cat.toggleHideKey) : t(cat.toggleShowKey);
+          if (spans[1]) spans[1].textContent = nextOpen ? '▲' : '▼';
+          return;
+        }
+
+        const clearBtn = e.target.closest('.bd-clear-btn');
+        if (clearBtn) {
+          const catId = clearBtn.getAttribute('data-bd-clear');
+          if (state.breakdowns[catId]) {
+            Object.keys(state.breakdowns[catId]).forEach(k => {
+              state.breakdowns[catId][k] = 0;
+            });
+          }
+          container.querySelectorAll(`.bd-field-input[data-bd-cat="${catId}"]`).forEach(inp => {
+            inp.value = '';
+          });
+          state.pcts[catId] = 0;
+          updateBreakdownTotals(catId);
+          refreshAllUI();
+        }
       });
     }
 
-    /**
-     * =========================================================================
-     * 5. SINCRONIZACIÓN DE KPIs, BARRAS, RECOMENDACIONES Y GRÁFICOS
-     * =========================================================================
-     */
+    function syncProfileButtonsUI() {
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        const active = btn.getAttribute('data-profile') === state.profile;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.className = active
+          ? 'profile-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-sm transition text-center leading-tight'
+          : 'profile-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-medium transition text-center leading-tight';
+      });
+    }
+
+    function syncFilterButtonsUI() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.getAttribute('data-filter') === state.filter;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.className = active
+          ? 'filter-btn min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition'
+          : 'filter-btn min-h-[34px] px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
     function refreshAllUI() {
       const snap = computeBudgetSnapshot();
       const { totalPct, totalAmt, remainingPct, remainingAmt, macro, macroAmounts } = snap;
@@ -1643,8 +1686,14 @@
           recEl.innerHTML = `${t('recommendedLabel')}: <strong>${rec.min}% – ${rec.max}%</strong> (${formatCurrency((state.salary * rec.min) / 100)} – ${formatCurrency((state.salary * rec.max) / 100)})`;
         }
         if (sliderEl && document.activeElement !== sliderEl) {
+          const isSliderLocked = cat.hasBreakdown && hasEnteredBreakdownValue(cat.id);
+          sliderEl.disabled = isSliderLocked;
+          sliderEl.setAttribute('aria-disabled', String(isSliderLocked));
           sliderEl.value = pct;
           sliderEl.style.background = getSliderBackground(pct, rec.min, rec.max, cat.color);
+        }
+        if (cat.hasBreakdown) {
+          updateBreakdownTotals(cat.id);
         }
       });
 
@@ -1666,7 +1715,7 @@
 
       if (remAmtEl) {
         remAmtEl.textContent = formatCurrency(remainingAmt);
-        remAmtEl.className = `text-3xl font-extrabold mt-1 tabular-nums ${remainingAmt < -0.01 ? 'text-rose-600' : (remainingAmt > 0.01 ? 'text-amber-600' : 'text-emerald-600')}`;
+        remAmtEl.className = `text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums ${remainingAmt < -0.01 ? 'text-rose-600' : (remainingAmt > 0.01 ? 'text-amber-600' : 'text-emerald-600')}`;
       }
       if (remPctEl) {
         remPctEl.textContent = remainingPct < -0.05
@@ -1692,39 +1741,6 @@
       if (kpiNeeds) kpiNeeds.textContent = formatPct(macro.needs);
       if (kpiWishes) kpiWishes.textContent = formatPct(macro.wishes);
       if (kpiInv) kpiInv.textContent = formatPct(macro.investment);
-
-      const stackedContainer = document.getElementById('stackedBarContainer');
-      const alertBox = document.getElementById('allocationAlert');
-      if (stackedContainer) {
-        const denom = Math.max(100, totalPct);
-        stackedContainer.innerHTML = CATEGORIES.map(cat => {
-          const pct = Number(state.pcts[cat.id]) || 0;
-          if (pct <= 0) return '';
-          const w = (pct / denom) * 100;
-          return `<div title="${catName(cat)}: ${formatPct(pct)}" style="width:${w}%; background:${cat.color}" class="h-full transition-all duration-150 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden px-0.5">${w >= 5.5 ? `${pct.toFixed(0)}%` : ''}</div>`;
-        }).join('');
-      }
-
-      if (alertBox) {
-        alertBox.classList.remove('hidden');
-        if (Math.abs(remainingPct) <= 0.05) {
-          alertBox.className = 'rounded-xl px-4 py-2.5 text-xs font-medium border bg-emerald-50 text-emerald-800 border-emerald-200';
-          alertBox.textContent = t('stackedBalancedMsg');
-        } else if (remainingPct > 0) {
-          alertBox.className = 'rounded-xl px-4 py-2.5 text-xs font-medium border bg-amber-50 text-amber-900 border-amber-200';
-          alertBox.textContent = t('stackedUnderMsg')
-            .replace('{totalPct}', formatPct(totalPct))
-            .replace('{remPct}', formatPct(remainingPct))
-            .replace('{remAmt}', formatCurrency(remainingAmt));
-        } else {
-          const overPct = Math.abs(remainingPct);
-          const overAmt = Math.abs(remainingAmt);
-          alertBox.className = 'rounded-xl px-4 py-2.5 text-xs font-medium border bg-rose-50 text-rose-800 border-rose-200';
-          alertBox.textContent = state.lang === 'es'
-            ? `Alerta de exceso (${formatPct(totalPct)}): el presupuesto supera el salario mensual en ${formatPct(overPct)} (${formatCurrency(overAmt)}).`
-            : `Over-allocation alert (${formatPct(totalPct)}): budget exceeds monthly salary by ${formatPct(overPct)} (${formatCurrency(overAmt)}).`;
-        }
-      }
 
       const ruleBars = document.getElementById('rule503020Bars');
       if (ruleBars) {
@@ -1779,41 +1795,56 @@
 
       const pieLabelsEl = document.getElementById('macroPieLabels');
       if (pieLabelsEl) {
-        const sum = Math.max(0.0001, macro.needs + macro.wishes + macro.investment);
-        const items = [
-          { label: t('kpiLblNeeds'), amt: macroAmounts.needs, share: (macro.needs / sum) * 100, cls: 'bg-blue-50 text-blue-900 border-blue-200' },
-          { label: t('kpiLblWishes'), amt: macroAmounts.wishes, share: (macro.wishes / sum) * 100, cls: 'bg-amber-50 text-amber-900 border-amber-200' },
-          { label: t('kpiLblInvestment'), amt: macroAmounts.investment, share: (macro.investment / sum) * 100, cls: 'bg-emerald-50 text-emerald-900 border-emerald-200' }
+        const groups = [
+          {
+            macro: 'needs',
+            label: t('kpiLblNeeds'),
+            pct: macro.needs,
+            cls: 'bg-blue-50/80 text-blue-900 border-blue-200',
+            dot: 'bg-blue-600'
+          },
+          {
+            macro: 'wishes',
+            label: t('kpiLblWishes'),
+            pct: macro.wishes,
+            cls: 'bg-amber-50/80 text-amber-900 border-amber-200',
+            dot: 'bg-amber-500'
+          },
+          {
+            macro: 'investment',
+            label: t('kpiLblInvestment'),
+            pct: macro.investment,
+            cls: 'bg-emerald-50/80 text-emerald-900 border-emerald-200',
+            dot: 'bg-emerald-500'
+          }
         ];
-        pieLabelsEl.innerHTML = items.map(it => `
-          <div class="p-2 rounded-xl border ${it.cls} tabular-nums">
-            <div class="font-bold">${it.label}</div>
-            <div class="text-sm font-extrabold">${formatPct(it.share)}</div>
-            <div class="text-[11px] opacity-80">${formatCurrency(it.amt)}</div>
-          </div>
-        `).join('');
-      }
 
-      const topListEl = document.getElementById('topCategoriesList');
-      if (topListEl) {
-        const top3 = [...CATEGORIES]
-          .map(c => ({ c, pct: Number(state.pcts[c.id]) || 0 }))
-          .filter(x => x.pct > 0)
-          .sort((a, b) => b.pct - a.pct)
-          .slice(0, 3);
-        topListEl.innerHTML = `
-          <div class="font-semibold text-slate-500 mb-1">${t('topCategoriesHeading')}</div>
-          ${top3.map((item, i) => `
-            <div class="flex items-center justify-between text-slate-700 tabular-nums">
-              <span class="inline-flex items-center gap-1.5 font-medium">
-                <span class="font-bold text-slate-400">#${i + 1}</span>
-                <span class="w-2.5 h-2.5 rounded-full" style="background:${item.c.color}"></span>
-                <span>${catName(item.c)}</span>
-              </span>
-              <span class="font-bold text-slate-900">${formatPct(item.pct)} (${formatCurrency((state.salary * item.pct) / 100)})</span>
+        pieLabelsEl.innerHTML = groups.map(g => {
+          const items = CATEGORIES
+            .filter(c => c.macro === g.macro)
+            .map(c => ({ name: catName(c), pct: Number(state.pcts[c.id]) || 0 }))
+            .sort((a, b) => b.pct - a.pct);
+
+          return `
+            <div class="p-2.5 rounded-xl border ${g.cls} tabular-nums flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                <span class="inline-flex items-center gap-1.5 font-bold">
+                  <span class="w-2 h-2 rounded-full ${g.dot}" aria-hidden="true"></span>
+                  <span>${g.label}</span>
+                </span>
+                <span class="font-extrabold">${formatPct(g.pct)}</span>
+              </div>
+              <div class="space-y-0.5">
+                ${items.map(it => `
+                  <div class="flex items-center justify-between gap-1 text-xs py-0.5 border-t border-slate-200/60">
+                    <span class="truncate" title="${it.name}">${it.name}</span>
+                    <span class="font-semibold shrink-0">${formatPct(it.pct)}</span>
+                  </div>
+                `).join('')}
+              </div>
             </div>
-          `).join('')}
-        `;
+          `;
+        }).join('');
       }
 
       if (!isUpdatingCharts) {
@@ -1824,11 +1855,6 @@
             macroPieChart.data.datasets[0].data = [macro.needs, macro.wishes, macro.investment];
             macroPieChart.update('none');
           }
-          if (categoryDonutChart) {
-            categoryDonutChart.data.labels = CATEGORIES.map(c => catName(c));
-            categoryDonutChart.data.datasets[0].data = CATEGORIES.map(c => Number(state.pcts[c.id]) || 0);
-            categoryDonutChart.update('none');
-          }
         } finally {
           isUpdatingCharts = false;
         }
@@ -1838,15 +1864,9 @@
     function applyProfile(profileKey) {
       state.profile = profileKey;
       CATEGORIES.forEach(c => {
-        state.pcts[c.id] = getRecommendedRange(c).def;
+        state.pcts[c.id] = getProfileInitialPct(c, profileKey);
       });
-      document.querySelectorAll('.profile-btn').forEach(btn => {
-        const active = btn.getAttribute('data-profile') === profileKey;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.className = active
-          ? 'profile-btn min-h-[36px] px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-semibold shadow-sm transition text-center leading-tight'
-          : 'profile-btn min-h-[36px] px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 text-[11px] font-medium transition text-center leading-tight';
-      });
+      syncProfileButtonsUI();
       renderCategories();
       refreshAllUI();
     }
@@ -1868,7 +1888,8 @@
 
     function initCharts() {
       if (typeof Chart === 'undefined') return;
-      const macroCtx = document.getElementById('macroPieChart')?.getContext('2d');
+      const macroCanvas = document.getElementById('macroPieChart');
+      const macroCtx = macroCanvas && macroCanvas.getContext ? macroCanvas.getContext('2d') : null;
       if (macroCtx) {
         macroPieChart = new Chart(macroCtx, {
           type: 'pie',
@@ -1892,81 +1913,73 @@
           }
         });
       }
-
-      const donutCtx = document.getElementById('categoryDonutChart')?.getContext('2d');
-      if (donutCtx) {
-        categoryDonutChart = new Chart(donutCtx, {
-          type: 'doughnut',
-          plugins: [pieSlicePercentPlugin],
-          data: {
-            labels: CATEGORIES.map(c => catName(c)),
-            datasets: [{
-              data: CATEGORIES.map(c => Number(state.pcts[c.id]) || 0),
-              backgroundColor: CATEGORIES.map(c => c.color),
-              borderWidth: 1.5,
-              borderColor: '#ffffff'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '56%',
-            animation: { duration: 150 },
-            plugins: {
-              legend: { display: false }
-            }
-          }
-        });
-      }
     }
 
-    /**
-     * =========================================================================
-     * 6. EXPORTACIÓN A EXCEL Y PDF VISUAL
-     * =========================================================================
-     */
     function exportToExcel() {
       if (typeof XLSX === 'undefined') return;
 
       const { totalPct, totalAmt, remainingPct, remainingAmt, macro, macroAmounts } = computeBudgetSnapshot();
-
       const rows = [
         [t('pdfReportTitle')],
-        [t('lblSalary'), state.salary],
+        [t('lblSalary'), Number(state.salary.toFixed(2))],
         [t('pdfProfileLabel'), getActiveProfileLabel()],
-        [t('lblTotalAssigned'), `${formatPct(totalPct)}`, Number(totalAmt.toFixed(2))],
-        [t('lblAvailableBalance'), `${formatPct(remainingPct)}`, Number(remainingAmt.toFixed(2))],
+        [t('lblTotalAssigned'), Number(totalAmt.toFixed(2)), formatPct(totalPct)],
+        [t('lblAvailableBalance'), Number(remainingAmt.toFixed(2)), formatPct(remainingPct)],
         [],
-        [t('kpiLblNeeds'), `${formatPct(macro.needs)}`, Number(macroAmounts.needs.toFixed(2))],
-        [t('kpiLblWishes'), `${formatPct(macro.wishes)}`, Number(macroAmounts.wishes.toFixed(2))],
-        [t('kpiLblInvestment'), `${formatPct(macro.investment)}`, Number(macroAmounts.investment.toFixed(2))],
+        [t('kpiLblNeeds'), Number(macroAmounts.needs.toFixed(2)), formatPct(macro.needs)],
+        [t('kpiLblWishes'), Number(macroAmounts.wishes.toFixed(2)), formatPct(macro.wishes)],
+        [t('kpiLblInvestment'), Number(macroAmounts.investment.toFixed(2)), formatPct(macro.investment)],
         [],
         [
           t('pdfColCategory'),
           t('pdfColGroup'),
-          t('pdfColPct'),
           t('pdfColAmount'),
+          t('pdfColPct'),
           t('pdfColRange')
-        ],
-        ...CATEGORIES.map(cat => {
-          const pct = Number(state.pcts[cat.id]) || 0;
-          const rec = getRecommendedRange(cat);
-          return [
-            catName(cat),
-            getMacroLabel(cat.macro),
-            Number(pct.toFixed(2)),
-            Number(((state.salary * pct) / 100).toFixed(2)),
-            `${rec.min}% - ${rec.max}%`
-          ];
-        }),
-        [],
-        [t('footerNote')]
+        ]
       ];
+
+      CATEGORIES.forEach(cat => {
+        const pct = Number(state.pcts[cat.id]) || 0;
+        const rec = getRecommendedRange(cat);
+        rows.push([
+          catName(cat),
+          getMacroLabel(cat.macro),
+          Number(((state.salary * pct) / 100).toFixed(2)),
+          formatPct(pct),
+          `${rec.min}% - ${rec.max}%`
+        ]);
+
+        if (cat.hasBreakdown && Array.isArray(cat.breakdownFields)) {
+          const catBreakdowns = state.breakdowns[cat.id];
+          cat.breakdownFields.forEach(field => {
+            const subAmt = catBreakdowns ? (Number(catBreakdowns[field.key]) || 0) : 0;
+            if (subAmt > 0) {
+              const subPct = state.salary > 0 ? (subAmt / state.salary) * 100 : 0;
+              rows.push([
+                `  • ${t(field.labelKey)}`,
+                getMacroLabel(cat.macro),
+                Number(subAmt.toFixed(2)),
+                formatPct(subPct),
+                ''
+              ]);
+            }
+          });
+        }
+      });
+
+      rows.push([], [t('footerNote')]);
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet(rows);
       XLSX.utils.book_append_sheet(wb, ws, 'Budget');
       XLSX.writeFile(wb, 'Plan_Budget.xlsx');
+    }
+
+    function normalizePdfText(input) {
+      return String(input || '')
+        .replace(/!³|³|\u00B3/g, '')
+        .replace(/–|—/g, '-');
     }
 
     function buildPdfSuggestions(snap) {
@@ -2012,7 +2025,7 @@
       if (macro.investment < 10) {
         suggestions.push({
           tone: 'warning',
-          text: t('pdfSugInvLow').replace('{pct}', formatPct(macro.investment)).replace(/³|–/g, '-')
+          text: t('pdfSugInvLow').replace('{pct}', formatPct(macro.investment))
         });
       } else if (macro.investment > 20) {
         suggestions.push({
@@ -2065,26 +2078,6 @@
         }
       }
 
-      function sanitizePdfText(input) {
-        return String(input || '').replace(/!³|³|\u00B3/g, '');
-      }
-
-      function getSquareChartBox(canvas, boxSize) {
-        const cw = canvas && canvas.width ? canvas.width : boxSize;
-        const ch = canvas && canvas.height ? canvas.height : boxSize;
-        const ratio = cw / Math.max(1, ch);
-        let drawW = boxSize;
-        let drawH = boxSize;
-        if (ratio > 1) {
-          drawH = boxSize / ratio;
-        } else if (ratio < 1) {
-          drawW = boxSize * ratio;
-        }
-        const drawX = margin + (contentWidth - drawW) / 2;
-        const drawY = y + (boxSize - drawH) / 2;
-        return { drawX, drawY, drawW, drawH };
-      }
-
       function hexToRgb(hex, fallback = [15, 23, 42]) {
         if (typeof hex !== 'string') return fallback;
         const clean = hex.replace('#', '').trim();
@@ -2106,8 +2099,31 @@
         doc.setTextColor(15, 23, 42);
         doc.setFontSize(10);
         doc.setFont(undefined, 'bold');
-        doc.text(titleText, margin + 12, y + 14.5, { maxWidth: contentWidth - 20 });
+        doc.text(normalizePdfText(titleText), margin + 12, y + 14.5, { maxWidth: contentWidth - 20 });
         y += 30;
+      }
+
+      function drawCategoryColumnHeaders() {
+        ensureSpace(20);
+        doc.setFillColor(241, 245, 249);
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(margin, y, contentWidth, 16, 4, 4, 'FD');
+
+        doc.setFontSize(7.2);
+        doc.setFont(undefined, 'bold');
+        doc.setTextColor(51, 65, 85);
+
+        const colAmountX = margin + contentWidth - 216;
+        const colPctX = margin + contentWidth - 150;
+        const colRangeLeftX = margin + contentWidth - 138;
+        const colRangeRightX = margin + contentWidth - 10;
+
+        doc.text(t('pdfColCategory'), margin + 10, y + 10.5);
+        doc.text(t('pdfColAmount'), colAmountX, y + 10.5, { align: 'right' });
+        doc.text(t('pdfColPct'), colPctX, y + 10.5, { align: 'right' });
+        doc.text(t('pdfColRange'), colRangeRightX, y + 10.5, { align: 'right', maxWidth: colRangeRightX - colRangeLeftX });
+
+        y += 20;
       }
 
       const snap = computeBudgetSnapshot();
@@ -2121,18 +2137,18 @@
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(13.5);
       doc.setFont(undefined, 'bold');
-      doc.text(t('pdfReportTitle'), margin + 26, y + 25);
+      doc.text(normalizePdfText(t('pdfReportTitle')), margin + 26, y + 25);
 
       doc.setFontSize(8.5);
       doc.setFont(undefined, 'normal');
       doc.setTextColor(203, 213, 225);
-      doc.text(t('pdfReportSubtitle'), margin + 26, y + 39);
+      doc.text(normalizePdfText(t('pdfReportSubtitle')), margin + 26, y + 39);
 
       doc.setTextColor(110, 231, 183);
       doc.setFontSize(8);
       doc.setFont(undefined, 'bold');
       doc.text(
-        `${t('pdfProfileLabel')}: ${getActiveProfileLabel()}  ·  ${t('lblSalary')}: ${formatCurrency(state.salary)}  ·  ${t('pdfDateLabel')}: ${formattedDate}`,
+        normalizePdfText(`${t('pdfProfileLabel')}: ${getActiveProfileLabel()}  ·  ${t('lblSalary')}: ${formatCurrency(state.salary)}  ·  ${t('pdfDateLabel')}: ${formattedDate}`),
         margin + 26,
         y + 53
       );
@@ -2176,44 +2192,117 @@
         doc.setTextColor(100, 116, 139);
         doc.setFontSize(7.5);
         doc.setFont(undefined, 'bold');
-        doc.text(sc.title, x + 11, y + 15, { maxWidth: cardW - 22 });
+        doc.text(normalizePdfText(sc.title), x + 11, y + 15, { maxWidth: cardW - 22 });
         doc.setTextColor(...sc.accent);
         doc.setFontSize(sc.main.length > 14 ? 9.5 : 13);
-        doc.text(sc.main, x + 11, y + 32, { maxWidth: cardW - 22 });
+        doc.text(normalizePdfText(sc.main), x + 11, y + 32, { maxWidth: cardW - 22 });
         doc.setTextColor(71, 85, 105);
         doc.setFontSize(7.5);
         doc.setFont(undefined, 'normal');
-        doc.text(sc.sub, x + 11, y + 47, { maxWidth: cardW - 22 });
+        doc.text(normalizePdfText(sc.sub), x + 11, y + 47, { maxWidth: cardW - 22 });
       });
       y += 74;
 
-      drawSectionBanner(t('pdfMacroSectionTitle'), [37, 99, 235]);
+      drawSectionBanner(t('pdfCategoriesSectionTitle'), [16, 185, 129]);
+      drawCategoryColumnHeaders();
 
-      ensureSpace(34);
-      const stackedH = 14;
-      doc.setFillColor(241, 245, 249);
-      doc.setDrawColor(203, 213, 225);
-      doc.roundedRect(margin, y, contentWidth, stackedH, 5, 5, 'FD');
+      const colAmountX = margin + contentWidth - 216;
+      const colPctX = margin + contentWidth - 150;
+      const colRangeLeftX = margin + contentWidth - 138;
+      const colRangeRightX = margin + contentWidth - 10;
+      const colRangeMaxW = colRangeRightX - colRangeLeftX;
 
-      const denom = Math.max(100, totalPct);
-      let cursorX = margin;
       CATEGORIES.forEach(cat => {
         const pct = Number(state.pcts[cat.id]) || 0;
-        if (pct <= 0) return;
-        const segW = (pct / denom) * contentWidth;
-        if (segW <= 0) return;
-        const rgb = hexToRgb(cat.color, [100, 116, 139]);
-        doc.setFillColor(...rgb);
-        doc.rect(cursorX, y, segW, stackedH, 'F');
-        if (segW >= 24) {
-          doc.setTextColor(255, 255, 255);
-          doc.setFontSize(6.5);
-          doc.setFont(undefined, 'bold');
-          doc.text(`${Math.round(pct)}%`, cursorX + segW / 2, y + 9.5, { align: 'center' });
+        const amt = (state.salary * pct) / 100;
+        const rec = getRecommendedRange(cat);
+
+        let statusText = t('inRange');
+        let statusColor = [4, 120, 87];
+        if (pct < rec.min) {
+          statusText = t('belowRange');
+          statusColor = [180, 83, 9];
+        } else if (pct > rec.max) {
+          statusText = t('aboveRange');
+          statusColor = [190, 18, 60];
         }
-        cursorX += segW;
+
+        const rangeFullLabel = normalizePdfText(`${rec.min}% - ${rec.max}% (${statusText})`);
+        doc.setFontSize(7.2);
+        doc.setFont(undefined, 'bold');
+        const wrappedRangeLines = doc.splitTextToSize(rangeFullLabel, colRangeMaxW);
+
+        const activeBreakdownItems = [];
+        if (cat.hasBreakdown && Array.isArray(cat.breakdownFields)) {
+          const catBreakdowns = state.breakdowns[cat.id];
+          cat.breakdownFields.forEach(f => {
+            const val = catBreakdowns ? (Number(catBreakdowns[f.key]) || 0) : 0;
+            if (val > 0) {
+              const subPct = state.salary > 0 ? (val / state.salary) * 100 : 0;
+              activeBreakdownItems.push({
+                label: normalizePdfText(t(f.labelKey)),
+                amtText: formatCurrency(val),
+                pctText: formatPct(subPct)
+              });
+            }
+          });
+        }
+
+        const breakdownLineH = 12.5;
+        const rangeExtraLineH = wrappedRangeLines.length > 1 ? (wrappedRangeLines.length - 1) * 9.5 : 0;
+        const headerBlockH = 22 + rangeExtraLineH;
+        const breakdownBlockH = activeBreakdownItems.length > 0
+          ? activeBreakdownItems.length * breakdownLineH + 6
+          : 0;
+        const rowHeight = headerBlockH + breakdownBlockH + 6;
+        ensureSpace(rowHeight);
+
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(margin, y, contentWidth, rowHeight - 4, 6, 6, 'FD');
+
+        const rgb = hexToRgb(cat.color, [37, 99, 235]);
+        doc.setFillColor(...rgb);
+        doc.circle(margin + 12, y + 11.5, 3.6, 'F');
+
+        doc.setFontSize(8.2);
+        doc.setFont(undefined, 'bold');
+        doc.setTextColor(15, 23, 42);
+        doc.text(normalizePdfText(`${catName(cat)} · ${getMacroLabel(cat.macro)}`), margin + 20, y + 14.5, { maxWidth: colAmountX - (margin + 86) });
+
+        doc.text(formatCurrency(amt), colAmountX, y + 14.5, { align: 'right' });
+        doc.text(formatPct(pct), colPctX, y + 14.5, { align: 'right' });
+
+        doc.setFontSize(7.2);
+        doc.setFont(undefined, 'bold');
+        doc.setTextColor(...statusColor);
+        doc.text(wrappedRangeLines, colRangeRightX, y + 14, { align: 'right', lineHeightFactor: 1.25 });
+
+        if (activeBreakdownItems.length > 0) {
+          let detailCursorY = y + headerBlockH + 5;
+          doc.setDrawColor(241, 245, 249);
+          doc.line(margin + 20, detailCursorY - 6, margin + contentWidth - 10, detailCursorY - 6);
+
+          activeBreakdownItems.forEach(item => {
+            doc.setFontSize(7.4);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(51, 65, 85);
+            doc.text(`• ${item.label}`, margin + 23, detailCursorY, { maxWidth: colAmountX - (margin + 30) });
+
+            doc.setFont(undefined, 'bold');
+            doc.setTextColor(15, 23, 42);
+            doc.text(item.amtText, colAmountX, detailCursorY, { align: 'right' });
+            doc.text(item.pctText, colPctX, detailCursorY, { align: 'right' });
+
+            detailCursorY += breakdownLineH;
+          });
+        }
+
+        y += rowHeight;
       });
-      y += stackedH + 14;
+      y += 12;
+
+      drawSectionBanner(t('pdfMacroSectionTitle'), [37, 99, 235]);
 
       const ruleItems = [
         { label: t('kpiLblNeeds'), pct: macro.needs, amt: macroAmounts.needs, target: MACRO_TARGETS.needs, rgb: [37, 99, 235] },
@@ -2228,10 +2317,10 @@
         doc.setFontSize(8.5);
         doc.setFont(undefined, 'bold');
         doc.setTextColor(30, 41, 59);
-        doc.text(item.label, margin, y + 8);
+        doc.text(normalizePdfText(item.label), margin, y + 8);
         doc.setFont(undefined, 'normal');
         doc.setTextColor(71, 85, 105);
-        doc.text(`${formatPct(item.pct)} (${formatCurrency(item.amt)}) · ${t('targetLabel')} ${item.target}% (${t('diffLabel')} ${diffText})`, margin + contentWidth, y + 8, { align: 'right' });
+        doc.text(normalizePdfText(`${formatPct(item.pct)} (${formatCurrency(item.amt)}) · ${t('targetLabel')} ${item.target}% (${t('diffLabel')} ${diffText})`), margin + contentWidth, y + 8, { align: 'right' });
 
         const barY = y + 13;
         const barH = 9;
@@ -2251,221 +2340,46 @@
         doc.setLineWidth(0.75);
         y += 30;
       });
-      y += 12;
+      y += 10;
 
-      drawSectionBanner(t('pdfCategoriesSectionTitle'), [16, 185, 129]);
+      const macroBoxH = 128;
+      ensureSpace(macroBoxH + 14);
+      const miniGap = 8;
+      const miniW = (contentWidth - miniGap * 2) / 3;
 
-      const topCats = [...CATEGORIES]
-        .map(c => ({ cat: c, pct: Number(state.pcts[c.id]) || 0 }))
-        .filter(x => x.pct > 0)
-        .sort((a, b) => b.pct - a.pct)
-        .slice(0, 3);
+      const macroCols = [
+        { macro: 'needs', title: t('kpiLblNeeds'), pct: macro.needs, rgb: [37, 99, 235], bg: [239, 246, 255], border: [191, 219, 254] },
+        { macro: 'wishes', title: t('kpiLblWishes'), pct: macro.wishes, rgb: [180, 83, 9], bg: [255, 251, 235], border: [253, 230, 138] },
+        { macro: 'investment', title: t('kpiLblInvestment'), pct: macro.investment, rgb: [4, 120, 87], bg: [236, 253, 245], border: [167, 243, 208] }
+      ];
 
-      if (topCats.length > 0) {
-        ensureSpace(46);
-        doc.setFillColor(240, 253, 250);
-        doc.setDrawColor(153, 246, 228);
-        const topBoxH = 18 + topCats.length * 14;
-        doc.roundedRect(margin, y, contentWidth, topBoxH, 6, 6, 'FD');
-
-        doc.setFontSize(8.5);
-        doc.setFont(undefined, 'bold');
-        doc.setTextColor(15, 118, 110);
-        doc.text(t('topCategoriesHeading'), margin + 10, y + 12);
-
-        let topY = y + 24;
-        topCats.forEach((entry, index) => {
-          const amt = (state.salary * entry.pct) / 100;
-          doc.setFontSize(8);
-          doc.setFont(undefined, 'bold');
-          doc.setTextColor(30, 41, 59);
-          doc.text(`#${index + 1} ${catName(entry.cat)}`, margin + 14, topY);
-          doc.setFont(undefined, 'normal');
-          doc.text(`${formatPct(entry.pct)} (${formatCurrency(amt)})`, margin + contentWidth - 12, topY, { align: 'right' });
-          topY += 14;
-        });
-        y += topBoxH + 12;
-      }
-
-      CATEGORIES.forEach(cat => {
-        const pct = Number(state.pcts[cat.id]) || 0;
-        const amt = (state.salary * pct) / 100;
-        const rec = getRecommendedRange(cat);
-
-        let statusText = t('inRange');
-        let statusColor = [4, 120, 87];
-        if (pct < rec.min) {
-          statusText = t('belowRange');
-          statusColor = [180, 83, 9];
-        } else if (pct > rec.max) {
-          statusText = t('aboveRange');
-          statusColor = [190, 18, 60];
-        }
-
-        const activeBreakdownLines = [];
-        if (cat.hasBreakdown && Array.isArray(cat.breakdownFields)) {
-          cat.breakdownFields.forEach(f => {
-            const val = Number(state.breakdowns[cat.id]?.[f.key]) || 0;
-            if (val > 0) {
-              activeBreakdownLines.push(`${t(f.labelKey)}: ${formatCurrency(val)}`);
-            }
-          });
-        }
-
-        const detailText = sanitizePdfText(
-          activeBreakdownLines.length > 0
-            ? activeBreakdownLines.join(' · ')
-            : `${t('recommendedLabel')}: ${rec.min}% - ${rec.max}% · ${statusText}`
-        );
-
-        const wrappedDetail = doc.splitTextToSize(detailText, contentWidth - 24);
-        const rowHeight = 24 + wrappedDetail.length * 10.5 + 8;
-        ensureSpace(rowHeight);
-
-        doc.setFillColor(255, 255, 255);
-        doc.setDrawColor(226, 232, 240);
-        doc.roundedRect(margin, y, contentWidth, rowHeight - 5, 6, 6, 'FD');
-
-        const rgb = hexToRgb(cat.color, [37, 99, 235]);
-        doc.setFillColor(...rgb);
-        doc.circle(margin + 12, y + 12, 3.8, 'F');
-
-        doc.setFontSize(8.5);
-        doc.setFont(undefined, 'bold');
-        doc.setTextColor(15, 23, 42);
-        doc.text(`${catName(cat)} · ${getMacroLabel(cat.macro)}`, margin + 21, y + 15);
-
-        doc.setTextColor(...statusColor);
-        doc.setFontSize(7.5);
-        doc.text(`[${statusText}]`, margin + contentWidth - 115, y + 15, { align: 'right' });
-
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(8.5);
-        doc.text(`${formatPct(pct)} · ${formatCurrency(amt)}`, margin + contentWidth - 10, y + 15, { align: 'right' });
+      macroCols.forEach((col, i) => {
+        const cx = margin + i * (miniW + miniGap);
+        doc.setFillColor(...col.bg);
+        doc.setDrawColor(...col.border);
+        doc.roundedRect(cx, y, miniW, macroBoxH, 5, 5, 'FD');
 
         doc.setFontSize(7.5);
+        doc.setFont(undefined, 'bold');
+        doc.setTextColor(...col.rgb);
+        doc.text(normalizePdfText(`${col.title}: ${formatPct(col.pct)}`), cx + 7, y + 12, { maxWidth: miniW - 14 });
+
+        const cats = CATEGORIES
+          .filter(c => c.macro === col.macro)
+          .map(c => ({ name: catName(c), pct: Number(state.pcts[c.id]) || 0 }))
+          .sort((a, b) => b.pct - a.pct);
+
+        let ry = y + 24;
+        doc.setFontSize(6.8);
         doc.setFont(undefined, 'normal');
-        doc.setTextColor(100, 116, 139);
-        doc.text(wrappedDetail, margin + 21, y + 27);
-
-        y += rowHeight;
+        doc.setTextColor(30, 41, 59);
+        cats.forEach(item => {
+          doc.text(normalizePdfText(`${item.name}: ${formatPct(item.pct)}`), cx + 7, ry, { maxWidth: miniW - 14 });
+          ry += 12;
+        });
       });
-      y += 14;
 
-      const pieCanvas = document.getElementById('macroPieChart');
-      if (pieCanvas && typeof pieCanvas.toDataURL === 'function') {
-        const pieChartSize = 160;
-        ensureSpace(pieChartSize + 86);
-        drawSectionBanner(sanitizePdfText(t('pieMacroTitle')), [37, 99, 235]);
-
-        try {
-          const pieImg = pieCanvas.toDataURL('image/png', 1.0);
-          const { drawX, drawY, drawW, drawH } = getSquareChartBox(pieCanvas, pieChartSize);
-          doc.addImage(pieImg, 'PNG', drawX, drawY, drawW, drawH);
-          y += pieChartSize + 10;
-        } catch (err) {
-          y += 8;
-        }
-
-        const sum = Math.max(0.0001, macro.needs + macro.wishes + macro.investment);
-        const macroCards = [
-          {
-            label: t('kpiLblNeeds'),
-            pct: formatPct((macro.needs / sum) * 100),
-            amt: formatCurrency(macroAmounts.needs),
-            bg: [239, 246, 255],
-            border: [191, 219, 254],
-            text: [30, 64, 175]
-          },
-          {
-            label: t('kpiLblWishes'),
-            pct: formatPct((macro.wishes / sum) * 100),
-            amt: formatCurrency(macroAmounts.wishes),
-            bg: [255, 251, 235],
-            border: [253, 230, 138],
-            text: [146, 64, 14]
-          },
-          {
-            label: t('kpiLblInvestment'),
-            pct: formatPct((macro.investment / sum) * 100),
-            amt: formatCurrency(macroAmounts.investment),
-            bg: [236, 253, 245],
-            border: [167, 243, 208],
-            text: [6, 95, 70]
-          }
-        ];
-
-        macroCards.forEach((mc, idx) => {
-          const x = margin + idx * (cardW + cardGap);
-          doc.setFillColor(...mc.bg);
-          doc.setDrawColor(...mc.border);
-          doc.roundedRect(x, y, cardW, 38, 6, 6, 'FD');
-          doc.setTextColor(...mc.text);
-          doc.setFontSize(7.5);
-          doc.setFont(undefined, 'bold');
-          doc.text(mc.label, x + 8, y + 12, { maxWidth: cardW - 16 });
-          doc.setFontSize(9.5);
-          doc.text(`${mc.pct} · ${mc.amt}`, x + 8, y + 27, { maxWidth: cardW - 16 });
-        });
-        y += 52;
-      }
-
-      const donutCanvas = document.getElementById('categoryDonutChart');
-      if (donutCanvas && typeof donutCanvas.toDataURL === 'function') {
-        const legendCols = 2;
-        const legendGapX = 12;
-        const legendColW = (contentWidth - legendGapX) / legendCols;
-        const legendRowH = 16;
-        const legendRows = Math.ceil(CATEGORIES.length / legendCols);
-        const legendBoxH = 26 + legendRows * legendRowH;
-        const donutChartSize = 160;
-
-        ensureSpace(donutChartSize + legendBoxH + 54);
-        drawSectionBanner(sanitizePdfText(t('donutCatTitle')), [16, 185, 129]);
-
-        try {
-          const donutImg = donutCanvas.toDataURL('image/png', 1.0);
-          const { drawX, drawY, drawW, drawH } = getSquareChartBox(donutCanvas, donutChartSize);
-          doc.addImage(donutImg, 'PNG', drawX, drawY, drawW, drawH);
-          y += donutChartSize + 10;
-        } catch (err) {
-          y += 8;
-        }
-
-        ensureSpace(legendBoxH + 8);
-        doc.setFillColor(248, 250, 252);
-        doc.setDrawColor(226, 232, 240);
-        doc.roundedRect(margin, y, contentWidth, legendBoxH, 7, 7, 'FD');
-
-        doc.setFontSize(8);
-        doc.setFont(undefined, 'bold');
-        doc.setTextColor(51, 65, 85);
-        doc.text(t('pdfColCategory'), margin + 10, y + 13);
-
-        CATEGORIES.forEach((cat, idx) => {
-          const col = idx % legendCols;
-          const row = Math.floor(idx / legendCols);
-          const itemX = margin + 10 + col * (legendColW + legendGapX);
-          const itemY = y + 25 + row * legendRowH;
-          const pct = Number(state.pcts[cat.id]) || 0;
-          const amt = (state.salary * pct) / 100;
-          const rgb = hexToRgb(cat.color, [100, 116, 139]);
-
-          doc.setFillColor(...rgb);
-          doc.circle(itemX + 3.5, itemY - 2.5, 3.2, 'F');
-
-          doc.setFontSize(7.5);
-          doc.setFont(undefined, 'bold');
-          doc.setTextColor(30, 41, 59);
-          doc.text(catName(cat), itemX + 10, itemY, { maxWidth: legendColW - 85 });
-
-          doc.setFont(undefined, 'normal');
-          doc.setTextColor(71, 85, 105);
-          doc.text(`${formatPct(pct)} · ${formatCurrency(amt)}`, itemX + legendColW - 4, itemY, { align: 'right' });
-        });
-
-        y += legendBoxH + 14;
-      }
+      y += macroBoxH + 14;
 
       const suggestions = buildPdfSuggestions(snap);
       drawSectionBanner(t('pdfSuggestionsTitle'), [245, 158, 11]);
@@ -2475,7 +2389,7 @@
       suggestions.forEach(sugItem => {
         const rawSug = typeof sugItem === 'string' ? sugItem : sugItem.text;
         const tone = typeof sugItem === 'string' ? 'neutral' : (sugItem.tone || 'neutral');
-        const cleanSug = sanitizePdfText(rawSug).replace(/–/g, '-');
+        const cleanSug = normalizePdfText(rawSug);
         const lines = doc.splitTextToSize(cleanSug, contentWidth - 16);
         const boxH = lines.length * 11.5 + 10;
         ensureSpace(boxH + 4);
@@ -2498,10 +2412,10 @@
       ensureSpace(34);
       doc.setFontSize(7.5);
       doc.setTextColor(71, 85, 105);
-      doc.text(t('footerAuthor').replace('{author}', AUTHOR_INFO.name), margin, y, { maxWidth: contentWidth });
+      doc.text(normalizePdfText(t('footerAuthor').replace('{author}', AUTHOR_INFO.name)), margin, y, { maxWidth: contentWidth });
       y += 12;
       doc.setTextColor(100, 116, 139);
-      doc.text(t('footerNote'), margin, y, { maxWidth: contentWidth });
+      doc.text(normalizePdfText(t('footerNote')), margin, y, { maxWidth: contentWidth });
 
       const pageCount = doc.internal.getNumberOfPages();
       for (let p = 1; p <= pageCount; p++) {
@@ -2515,14 +2429,10 @@
       doc.save('Plan_Budget_Visual.pdf');
     }
 
-    /**
-     * =========================================================================
-     * 7. IDIOMA, EVENTOS ESTÁTICOS E INICIALIZACIÓN
-     * =========================================================================
-     */
     function applyLanguage(lang) {
       state.lang = lang === 'en' ? 'en' : 'es';
       document.documentElement.lang = state.lang;
+      document.title = t('pageTitle');
 
       const btnES = document.getElementById('btnLangES');
       const btnEN = document.getElementById('btnLangEN');
@@ -2530,12 +2440,24 @@
         btnES.setAttribute('aria-pressed', String(state.lang === 'es'));
         btnEN.setAttribute('aria-pressed', String(state.lang === 'en'));
         btnES.className = state.lang === 'es'
-          ? 'px-2.5 py-1.5 rounded-lg transition-all bg-emerald-600 text-white shadow-sm'
-          : 'px-2.5 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white';
+          ? 'min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg transition-all bg-emerald-600 text-white shadow-sm'
+          : 'min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white';
         btnEN.className = state.lang === 'en'
-          ? 'px-2.5 py-1.5 rounded-lg transition-all bg-emerald-600 text-white shadow-sm'
-          : 'px-2.5 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white';
+          ? 'min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg transition-all bg-emerald-600 text-white shadow-sm'
+          : 'min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white';
       }
+
+      const ariaMap = [
+        { selector: 'header nav', key: 'ariaActionsNav' },
+        { selector: '[aria-label="Selector de idioma"], [aria-label="Language selector"]', key: 'ariaLangGroup' },
+        { selector: '#profileButtonsGroup', key: 'ariaProfilesGroup' },
+        { selector: '#filterButtonsGroup', key: 'ariaFilterGroup' },
+        { selector: '#macroPieChart', key: 'ariaPieCanvas' }
+      ];
+      ariaMap.forEach(({ selector, key }) => {
+        const el = document.querySelector(selector);
+        if (el) el.setAttribute('aria-label', t(key));
+      });
 
       const textMap = {
         headerTag: 'headerTag',
@@ -2556,7 +2478,6 @@
         lblPerMonth: 'lblPerMonth',
         lblClientProfile: 'lblClientProfile',
         lblProfileCount: 'lblProfileCount',
-        profBaseLabel: 'profBaseLabel',
         profSingleLabel: 'profSingleLabel',
         profSingleHomeLabel: 'profSingleHomeLabel',
         profCoupleLabel: 'profCoupleLabel',
@@ -2570,12 +2491,7 @@
         kpiLblNeeds: 'kpiLblNeeds',
         kpiLblWishes: 'kpiLblWishes',
         kpiLblInvestment: 'kpiLblInvestment',
-        legMacroNeeds: 'legMacroNeeds',
-        legMacroWishes: 'legMacroWishes',
-        legMacroInv: 'legMacroInv',
         macroKPIHint: 'macroKPIHint',
-        stackedTitle: 'stackedTitle',
-        stackedSubtitle: 'stackedSubtitle',
         slidersHeading: 'slidersHeading',
         slidersSubheading: 'slidersSubheading',
         fltAll: 'fltAll',
@@ -2587,7 +2503,6 @@
         rule503020Title: 'rule503020Title',
         rule503020Subtitle: 'rule503020Subtitle',
         pieMacroTitle: 'pieMacroTitle',
-        donutCatTitle: 'donutCatTitle',
         footerNote: 'footerNote',
         footerTip: 'footerTip'
       };
@@ -2607,6 +2522,7 @@
       }
 
       const htmlMap = {
+        profileProposalNotice: 'profileProposalNotice',
         salaryHelper: 'salaryHelper',
         descNeeds: 'descNeeds',
         descWishes: 'descWishes',
@@ -2632,18 +2548,22 @@
         });
       }
 
-      document.getElementById('btnLangES')?.addEventListener('click', () => applyLanguage('es'));
-      document.getElementById('btnLangEN')?.addEventListener('click', () => applyLanguage('en'));
+      const btnES = document.getElementById('btnLangES');
+      if (btnES) btnES.addEventListener('click', () => applyLanguage('es'));
+
+      const btnEN = document.getElementById('btnLangEN');
+      if (btnEN) btnEN.addEventListener('click', () => applyLanguage('en'));
 
       const mobileActionsBtn = document.getElementById('btnMobileActions');
       const mobileActionsDrawer = document.getElementById('mobileActionsDrawer');
       const mobileActionsChevron = document.getElementById('mobileActionsChevron');
 
-      function closeMobileDrawer() {
+      function closeMobileDrawer(returnFocus = false) {
         if (!mobileActionsDrawer || !mobileActionsBtn) return;
         mobileActionsDrawer.classList.add('hidden');
         mobileActionsBtn.setAttribute('aria-expanded', 'false');
         if (mobileActionsChevron) mobileActionsChevron.textContent = '▼';
+        if (returnFocus) mobileActionsBtn.focus();
       }
 
       if (mobileActionsBtn && mobileActionsDrawer) {
@@ -2651,7 +2571,7 @@
           e.stopPropagation();
           const isOpen = !mobileActionsDrawer.classList.contains('hidden');
           if (isOpen) {
-            closeMobileDrawer();
+            closeMobileDrawer(false);
           } else {
             mobileActionsDrawer.classList.remove('hidden');
             mobileActionsBtn.setAttribute('aria-expanded', 'true');
@@ -2661,7 +2581,13 @@
 
         document.addEventListener('click', (e) => {
           if (!mobileActionsDrawer.contains(e.target) && !mobileActionsBtn.contains(e.target)) {
-            closeMobileDrawer();
+            closeMobileDrawer(false);
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !mobileActionsDrawer.classList.contains('hidden')) {
+            closeMobileDrawer(true);
           }
         });
       }
@@ -2675,52 +2601,41 @@
 
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const flt = btn.getAttribute('data-filter');
-          state.filter = flt;
-          document.querySelectorAll('.filter-btn').forEach(b => {
-            const active = b.getAttribute('data-filter') === flt;
-            b.setAttribute('aria-pressed', String(active));
-            b.className = active
-              ? 'filter-btn min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition'
-              : 'filter-btn min-h-[34px] px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
-          });
+          state.filter = btn.getAttribute('data-filter');
+          syncFilterButtonsUI();
           renderCategories();
           refreshAllUI();
         });
       });
 
-      document.getElementById('preset503020')?.addEventListener('click', () => applyPreset('503020'));
-      document.getElementById('presetSaveMax')?.addEventListener('click', () => applyPreset('saveMax'));
-      document.getElementById('presetBase')?.addEventListener('click', () => applyPreset('base'));
+      const actionHandlers = {
+        exportPdf: () => exportToPDF(),
+        exportExcel: () => exportToExcel(),
+        preset503020: () => applyPreset('503020'),
+        presetSaveMax: () => applyPreset('saveMax'),
+        presetBase: () => applyPreset('single')
+      };
 
-      document.getElementById('preset503020Mobile')?.addEventListener('click', () => {
-        applyPreset('503020');
-        closeMobileDrawer();
-      });
-      document.getElementById('presetSaveMaxMobile')?.addEventListener('click', () => {
-        applyPreset('saveMax');
-        closeMobileDrawer();
-      });
-      document.getElementById('presetBaseMobile')?.addEventListener('click', () => {
-        applyPreset('base');
-        closeMobileDrawer();
-      });
-
-      document.getElementById('btnExportExcel')?.addEventListener('click', exportToExcel);
-      document.getElementById('btnExportPDF')?.addEventListener('click', exportToPDF);
-
-      document.getElementById('btnExportExcelMobile')?.addEventListener('click', () => {
-        exportToExcel();
-        closeMobileDrawer();
-      });
-      document.getElementById('btnExportPDFMobile')?.addEventListener('click', () => {
-        exportToPDF();
-        closeMobileDrawer();
+      HEADER_ACTIONS.forEach(act => {
+        const fn = actionHandlers[act.handler];
+        if (!fn) return;
+        const desktopBtn = document.getElementById(act.desktopId);
+        if (desktopBtn) {
+          desktopBtn.addEventListener('click', fn);
+        }
+        const mobileBtn = document.getElementById(act.mobileId);
+        if (mobileBtn) {
+          mobileBtn.addEventListener('click', () => {
+            fn();
+            closeMobileDrawer(false);
+          });
+        }
       });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       bindStaticEvents();
+      initCategoryDelegation();
       renderCategories();
       initCharts();
       applyLanguage('es');
